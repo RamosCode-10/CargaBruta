@@ -1,21 +1,25 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Trophy, Clock, Flame, ArrowRight, Home, Zap, Award } from 'lucide-react';
+import { CheckCircle2, Trophy, Clock, Flame, ArrowRight, Home, Zap, Award, Share2 } from 'lucide-react';
 import { useHistoryStore, type SetLog } from '../store/useHistoryStore';
 import { useUserStore } from '../store/useUserStore';
 import { useWaterStore } from '../store/useWaterStore';
 import { getPlayerStatus } from '../lib/achievements';
 import { MIN_SETS_FOR_XP } from '../lib/xp';
+import { shareWorkoutCard } from '../lib/shareWorkout';
 
 export default function WorkoutSummary() {
   const location = useLocation();
   const navigate = useNavigate();
   const { sessions } = useHistoryStore();
   const waterGoal = useUserStore((state) => state.waterGoal);
+  const userName = useUserStore((state) => state.name);
   const dailyHistory = useWaterStore((state) => state.dailyHistory);
   
   const session = location.state?.session;
   const [newPRs, setNewPRs] = useState<{ name: string; weight: number }[]>([]);
+  const [sharing, setSharing] = useState(false);
+  const [shareMsg, setShareMsg] = useState('');
 
   // XP ganho = XP depois do treino - XP antes (o último item de sessions é o treino que acabou de ser salvo)
   const xpBefore = getPlayerStatus(sessions.slice(0, -1), dailyHistory, waterGoal);
@@ -55,6 +59,28 @@ export default function WorkoutSummary() {
 
     setNewPRs(brokenPRs);
   }, [session, sessions]);
+
+  const handleShare = async () => {
+    setSharing(true);
+    setShareMsg('');
+    const result = await shareWorkoutCard({
+      name: userName,
+      routineName: session.routineName,
+      durationMinutes: session.durationMinutes,
+      totalVolume: session.totalVolume,
+      totalSets: session.totalSets,
+      xpGained,
+      level: xpAfter.level,
+      rank: xpAfter.rank,
+      progress: xpAfter.progress,
+      xpIntoLevel: xpAfter.xpIntoLevel,
+      xpForNext: xpAfter.xpForNext,
+      prs: newPRs,
+      date: new Date(session.date),
+    });
+    setSharing(false);
+    if (result === 'error') setShareMsg('Não foi possível gerar a imagem.');
+  };
 
   if (!session) {
     return (
@@ -144,6 +170,10 @@ export default function WorkoutSummary() {
       </div>
 
       <div className="space-y-3 mt-8 relative z-10 w-full max-w-md mx-auto">
+        <button onClick={handleShare} disabled={sharing} className="w-full bg-surface text-primary border border-primary font-heading text-xl py-4 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform uppercase tracking-wider disabled:opacity-60">
+          <Share2 size={20} /> {sharing ? 'GERANDO...' : 'COMPARTILHAR TREINO'}
+        </button>
+        {shareMsg && <p className="text-sm text-red-500 text-center">{shareMsg}</p>}
         <button onClick={() => navigate('/progress')} className="w-full bg-primary text-background font-heading text-xl py-4 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform uppercase tracking-wider">
           VER MINHA EVOLUÇÃO <ArrowRight size={20} />
         </button>
