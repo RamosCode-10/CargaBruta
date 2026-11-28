@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, Timer, X, CheckCircle2 } from 'lucide-react';
 import { useWorkoutStore } from '../store/useWorkoutStore';
@@ -7,6 +7,7 @@ import { useHistoryStore, type SetLog } from '../store/useHistoryStore';
 import { checkAchievements } from '../lib/achievements';
 import { formatTime } from '../lib/format';
 import { unlockAudio, restFinishedFeedback } from '../lib/feedback';
+import { BACK_EVENT } from '../BackButtonHandler';
 
 export default function Workout() {
   const navigate = useNavigate();
@@ -21,6 +22,14 @@ export default function Workout() {
   const [restTimeLeft, setRestTimeLeft] = useState<number | null>(null);
   
   const [loadedRoutineId, setLoadedRoutineId] = useState<string | null>(null);
+
+  // Botão voltar do Android = mesmo comportamento do X
+  const exitRef = useRef<() => void>(() => navigate('/'));
+  useEffect(() => {
+    const onBack = () => exitRef.current();
+    window.addEventListener(BACK_EVENT, onBack);
+    return () => window.removeEventListener(BACK_EVENT, onBack);
+  }, []);
 
   // Timer Geral
   useEffect(() => {
@@ -112,6 +121,7 @@ export default function Workout() {
     resetWorkout();
     navigate('/create-workout');
   };
+  exitRef.current = handleExit;
 
   const handleFinishWorkout = () => {
     let totalVolume = 0;

@@ -16,6 +16,7 @@ import Donation from './pages/Donation';
 import EditProfile from './pages/EditProfile';
 import WorkoutSummary from './pages/WorkoutSummary';
 import SessionDetail from './pages/SessionDetail';
+import BackButtonHandler from './BackButtonHandler';
 
 function App() {
   const isOnboarded = useUserStore((state) => state.isOnboarded);
@@ -31,6 +32,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <BackButtonHandler />
       <Routes>
         {/* Rotas com menu inferior */}
         <Route path="/" element={<Layout />}>
