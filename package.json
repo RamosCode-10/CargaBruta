@@ -16,6 +16,8 @@
     "@capacitor/core": "^8.6.3",
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/local-notifications": "^8.3.1",
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
     "@img/sharp-wasm32": "^0.35.5",
     "@tailwindcss/vite": "^4.3.5",
     "lucide-react": "^1.82.0",
