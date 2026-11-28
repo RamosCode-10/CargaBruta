@@ -255,6 +255,9 @@ export default function Workout() {
                 <div>
                   <h2 className="font-heading text-2xl text-text-main leading-none uppercase">{exercise.name}</h2>
                   <p className="text-xs text-text-muted mt-1 font-medium">Meta: {exercise.sets} séries x {exercise.reps} reps</p>
+                  {exercise.note && (
+                    <p className="text-xs text-text-main/80 mt-2 border-l-2 border-primary pl-2 whitespace-pre-wrap">{exercise.note}</p>
+                  )}
                 </div>
               </div>
             </div>

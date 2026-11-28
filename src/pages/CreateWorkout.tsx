@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Plus, Trash2, CheckCircle2, Dumbbell, ChevronRight, Info, ClipboardList } from 'lucide-react';
-import { useRoutineStore } from '../store/useRoutineStore';
+import { ArrowLeft, Plus, Trash2, CheckCircle2, Dumbbell, ChevronRight, Info, ClipboardList, Pencil } from 'lucide-react';
+import { useRoutineStore, type Exercise } from '../store/useRoutineStore';
 import { TEMPLATE_PLANS, type TemplatePlan } from '../lib/templates';
 
 export default function CreateWorkout() {
   const navigate = useNavigate();
-  const { routines, addRoutine, addExercise, removeExercise, setActiveRoutine, deleteRoutine, activeRoutineId } = useRoutineStore();
+  const { routines, addRoutine, addExercise, removeExercise, setExerciseNote, setActiveRoutine, deleteRoutine, activeRoutineId } = useRoutineStore();
 
   const [routineName, setRoutineName] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [currentRoutineId, setCurrentRoutineId] = useState<string | null>(null);
   const [showTemplates, setShowTemplates] = useState(false);
+  const [noteEditId, setNoteEditId] = useState<string | null>(null);
+  const [noteText, setNoteText] = useState('');
 
   const [exName, setExName] = useState('');
   const [exSets, setExSets] = useState('3');
@@ -52,6 +54,16 @@ export default function CreateWorkout() {
   };
 
   const selectedRoutine = routines.find(r => r.id === currentRoutineId);
+
+  const openNote = (ex: Exercise) => {
+    setNoteEditId(ex.id);
+    setNoteText(ex.note ?? '');
+  };
+
+  const saveNote = () => {
+    if (selectedRoutine && noteEditId) setExerciseNote(selectedRoutine.id, noteEditId, noteText.trim());
+    setNoteEditId(null);
+  };
 
   // --- TELA DE MODELOS PRONTOS ---
   if (showTemplates) {
@@ -271,7 +283,8 @@ export default function CreateWorkout() {
           ) : (
             <div className="space-y-2">
               {selectedRoutine?.exercises.map((ex) => (
-                <div key={ex.id} className="bg-surface border border-surface/50 p-3 flex items-center justify-between">
+                <div key={ex.id} className="bg-surface border border-surface/50 p-3">
+                  <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 bg-background flex items-center justify-center border border-surface/50"><Dumbbell size={14} className="text-primary" /></div>
                     <div>
@@ -279,7 +292,29 @@ export default function CreateWorkout() {
                       <span className="text-xs text-text-muted">{ex.sets} séries x {ex.reps} reps • {ex.restTime}s descanso</span>
                     </div>
                   </div>
-                  <button onClick={() => selectedRoutine && removeExercise(selectedRoutine.id, ex.id)} className="p-2 text-red-500/70 active:scale-95"><Trash2 size={18} /></button>
+                  <div className="flex items-center">
+                    <button onClick={() => openNote(ex)} aria-label="Anotação do exercício" className={`p-2 active:scale-95 ${ex.note ? 'text-primary' : 'text-text-muted'}`}><Pencil size={18} /></button>
+                    <button onClick={() => selectedRoutine && removeExercise(selectedRoutine.id, ex.id)} className="p-2 text-red-500/70 active:scale-95"><Trash2 size={18} /></button>
+                  </div>
+                  </div>
+                  {noteEditId === ex.id ? (
+                    <div className="mt-3 space-y-2">
+                      <textarea
+                        value={noteText}
+                        onChange={(e) => setNoteText(e.target.value)}
+                        placeholder="Ex: banco no furo 4, cotovelo junto do corpo..."
+                        rows={3}
+                        maxLength={300}
+                        className="w-full bg-background border border-surface/50 p-3 text-sm text-text-main outline-none focus:border-primary resize-none"
+                      />
+                      <div className="flex gap-2">
+                        <button onClick={saveNote} className="flex-1 bg-primary text-background font-heading text-lg py-2 uppercase">SALVAR</button>
+                        <button onClick={() => setNoteEditId(null)} className="flex-1 bg-background border border-surface/50 text-text-muted font-heading text-lg py-2 uppercase">CANCELAR</button>
+                      </div>
+                    </div>
+                  ) : ex.note ? (
+                    <p onClick={() => openNote(ex)} className="mt-3 text-sm text-text-muted bg-background border border-surface/50 p-2 whitespace-pre-wrap">{ex.note}</p>
+                  ) : null}
                 </div>
               ))}
             </div>

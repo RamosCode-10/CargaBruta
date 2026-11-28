@@ -7,6 +7,7 @@ export interface Exercise {
   sets: number;
   reps: number;
   restTime: number; // segundos
+  note?: string; // anotação do exercício nesta ficha
 }
 
 export interface Routine {
@@ -21,6 +22,7 @@ interface RoutineState {
   addRoutine: (name: string) => string;
   addExercise: (routineId: string, exercise: Omit<Exercise, 'id'>) => void;
   removeExercise: (routineId: string, exerciseId: string) => void;
+  setExerciseNote: (routineId: string, exerciseId: string, note: string) => void;
   setActiveRoutine: (routineId: string) => void;
   deleteRoutine: (routineId: string) => void;
 }
@@ -53,6 +55,16 @@ export const useRoutineStore = create<RoutineState>()(
           routines: state.routines.map(r => 
             r.id === routineId ? { ...r, exercises: r.exercises.filter(e => e.id !== exerciseId) } : r
           )
+        }));
+      },
+
+      setExerciseNote: (routineId, exerciseId, note) => {
+        set((state) => ({
+          routines: state.routines.map((r) =>
+            r.id === routineId
+              ? { ...r, exercises: r.exercises.map((e) => (e.id === exerciseId ? { ...e, note: note || undefined } : e)) }
+              : r
+          ),
         }));
       },
 
