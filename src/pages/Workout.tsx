@@ -6,6 +6,7 @@ import { useRoutineStore } from '../store/useRoutineStore';
 import { useHistoryStore, type SetLog } from '../store/useHistoryStore';
 import { checkAchievements } from '../lib/achievements';
 import { formatTime } from '../lib/format';
+import { unlockAudio, restFinishedFeedback } from '../lib/feedback';
 
 export default function Workout() {
   const navigate = useNavigate();
@@ -34,6 +35,7 @@ export default function Workout() {
     if (restTimeLeft === null) return;
     if (restTimeLeft <= 0) {
       setRestTimeLeft(null);
+      restFinishedFeedback();
       return;
     }
     const interval = setInterval(() => {
@@ -85,6 +87,7 @@ export default function Workout() {
     if (completedSets[key]) {
       removeCompleted(exId, setId);
     } else {
+      unlockAudio(); // libera o som do fim do descanso (precisa de um toque)
       const reps = parseInt(inputs[key]?.reps || '0');
       const weight = parseFloat(inputs[key]?.weight || '0');
       setCompleted(exId, setId, reps, weight);
@@ -96,6 +99,12 @@ export default function Workout() {
         setRestTimeLeft(60);
       }
     }
+  };
+
+  const handleExit = () => {
+    if (Object.keys(completedSets).length > 0 && !window.confirm('Descartar este treino? As séries marcadas serão apagadas.')) return;
+    resetWorkout();
+    navigate('/create-workout');
   };
 
   const handleFinishWorkout = () => {
@@ -159,7 +168,7 @@ export default function Workout() {
     <div className="min-h-screen bg-background pb-28">
       <header className="sticky top-0 z-10 bg-background/95 backdrop-blur-md p-4 border-b border-surface">
         <div className="flex items-center justify-between">
-          <button onClick={() => navigate('/create-workout')} className="p-2 bg-surface rounded-full text-text-muted active:scale-95 transition-transform">
+          <button onClick={handleExit} className="p-2 bg-surface rounded-full text-text-muted active:scale-95 transition-transform">
             <X size={24} />
           </button>
           <div className="text-center">
