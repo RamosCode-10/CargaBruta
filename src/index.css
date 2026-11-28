@@ -1,0 +1,23 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-background: #0D0D0F;
+  --color-surface: #1A1A1E;
+  --color-primary: #FF4D00;
+  --color-text-main: #F4F4F6;
+  --color-text-muted: #8E8E93;
+  --color-success: #00E676;
+  
+  --font-heading: "Barlow Condensed", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-text-main font-body antialiased;
+  }
+  h1, h2, h3, h4, h5, h6, .font-heading {
+    @apply font-heading uppercase tracking-wide;
+  }
+}
