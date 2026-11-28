@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Plus, Trash2, CheckCircle2, Dumbbell, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, CheckCircle2, Dumbbell, ChevronRight, Info, ClipboardList } from 'lucide-react';
 import { useRoutineStore } from '../store/useRoutineStore';
+import { TEMPLATE_PLANS, type TemplatePlan } from '../lib/templates';
 
 export default function CreateWorkout() {
   const navigate = useNavigate();
@@ -10,6 +11,7 @@ export default function CreateWorkout() {
   const [routineName, setRoutineName] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [currentRoutineId, setCurrentRoutineId] = useState<string | null>(null);
+  const [showTemplates, setShowTemplates] = useState(false);
 
   const [exName, setExName] = useState('');
   const [exSets, setExSets] = useState('3');
@@ -37,7 +39,77 @@ export default function CreateWorkout() {
     }
   };
 
+  // Adiciona todas as fichas de um modelo pronto; se não há ficha ativa, ativa a primeira
+  const handleAddPlan = (plan: TemplatePlan) => {
+    let firstId: string | null = null;
+    plan.routines.forEach((r) => {
+      const id = addRoutine(r.name);
+      if (!firstId) firstId = id;
+      r.exercises.forEach((e) => addExercise(id, e));
+    });
+    if (!activeRoutineId && firstId) setActiveRoutine(firstId);
+    setShowTemplates(false);
+  };
+
   const selectedRoutine = routines.find(r => r.id === currentRoutineId);
+
+  // --- TELA DE MODELOS PRONTOS ---
+  if (showTemplates) {
+    return (
+      <div className="min-h-screen bg-background pb-24">
+        <header className="sticky top-0 z-10 bg-background/95 backdrop-blur-md p-4 border-b border-surface flex items-center gap-4">
+          <button onClick={() => setShowTemplates(false)} className="p-2 bg-surface border border-surface/50 text-text-muted active:scale-95">
+            <ArrowLeft size={24} />
+          </button>
+          <h1 className="text-2xl font-heading text-primary uppercase tracking-wider">MODELOS PRONTOS</h1>
+        </header>
+
+        <main className="p-4 space-y-4">
+          <div className="bg-primary/10 border border-primary/40 p-4 flex gap-3">
+            <Info size={20} className="text-primary shrink-0 mt-0.5" />
+            <div className="text-sm space-y-2">
+              <p className="font-bold text-text-main">Feitos para quem está começando agora.</p>
+              <p className="text-text-muted">
+                São um ponto de partida, não um treino personalizado. Eles não substituem um personal trainer
+                ou um profissional de Educação Física.
+              </p>
+              <p className="text-text-muted">
+                Comece com cargas leves e foque na execução correta. Pare se sentir dor. Se você tem dúvida
+                de como fazer um exercício, ou tem lesão ou algum problema de saúde, procure um profissional antes.
+              </p>
+              <p className="text-text-muted">Depois de adicionar, você pode trocar, apagar e incluir exercícios na ficha.</p>
+            </div>
+          </div>
+
+          {TEMPLATE_PLANS.map((plan) => (
+            <div key={plan.id} className="bg-surface border border-surface/50 p-4 space-y-3">
+              <div>
+                <h2 className="font-heading text-2xl text-text-main leading-none">{plan.name}</h2>
+                <span className="text-xs text-primary font-bold">{plan.frequency}</span>
+              </div>
+              <p className="text-sm text-text-muted">{plan.description}</p>
+              <div className="space-y-2">
+                {plan.routines.map((r) => (
+                  <div key={r.name} className="bg-background border border-surface/50 p-3">
+                    <span className="block font-heading text-lg text-text-main leading-none">{r.name}</span>
+                    <span className="block text-xs text-text-muted mt-1">
+                      {r.exercises.map((e) => e.name).join(' · ')}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <button
+                onClick={() => handleAddPlan(plan)}
+                className="w-full bg-primary text-background font-heading text-lg py-3 uppercase tracking-wider active:scale-[0.98] transition-transform"
+              >
+                ADICIONAR ÀS MINHAS FICHAS
+              </button>
+            </div>
+          ))}
+        </main>
+      </div>
+    );
+  }
 
   // --- TELA DE GERENCIAR TREINOS (Lista) ---
   if (!selectedRoutine && !isCreating) {
@@ -63,6 +135,9 @@ export default function CreateWorkout() {
               <button onClick={() => setIsCreating(true)} className="bg-primary text-background font-heading text-lg py-2 px-6 uppercase">
                 CRIAR PRIMEIRA FICHA
               </button>
+              <button onClick={() => setShowTemplates(true)} className="mt-3 mx-auto flex items-center gap-2 border border-primary/50 text-primary font-heading text-lg py-2 px-6 uppercase active:bg-primary/10">
+                <ClipboardList size={20} /> MODELOS PRONTOS
+              </button>
             </div>
           ) : (
             <>
@@ -87,6 +162,12 @@ export default function CreateWorkout() {
                 className="w-full p-4 border border-dashed border-primary/50 text-primary font-heading text-lg uppercase tracking-wider flex items-center justify-center gap-2 active:bg-primary/10 transition-colors mt-4"
               >
                 <Plus size={20} /> NOVA FICHA
+              </button>
+              <button
+                onClick={() => setShowTemplates(true)}
+                className="w-full p-4 border border-dashed border-surface text-text-muted font-heading text-lg uppercase tracking-wider flex items-center justify-center gap-2 active:bg-surface/50 transition-colors"
+              >
+                <ClipboardList size={20} /> MODELOS PRONTOS (INICIANTES)
               </button>
             </>
           )}
