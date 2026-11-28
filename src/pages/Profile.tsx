@@ -2,11 +2,14 @@ import { Settings, Heart, Shield, ChevronRight, Award, Flame } from 'lucide-reac
 import { useNavigate } from 'react-router-dom';
 import { useUserStore } from '../store/useUserStore';
 import { useHistoryStore } from '../store/useHistoryStore';
+import { useWaterStore } from '../store/useWaterStore';
 import { getStreak } from '../lib/date';
+import { getPlayerStatus } from '../lib/achievements';
 
 export default function Profile() {
   const navigate = useNavigate();
-  const { name } = useUserStore();
+  const { name, waterGoal } = useUserStore();
+  const dailyHistory = useWaterStore((state) => state.dailyHistory);
   const { sessions, getAllPRs } = useHistoryStore();
   
   const totalWorkouts = sessions.length;
@@ -18,6 +21,7 @@ export default function Profile() {
   const totalPRs = Object.keys(prs).length;
 
   const streak = getStreak(sessions);
+  const status = getPlayerStatus(sessions, dailyHistory, waterGoal);
 
   return (
     <div className="p-4 space-y-6 pb-24">
@@ -35,11 +39,21 @@ export default function Profile() {
             <h2 className="text-2xl font-heading text-text-main leading-none">{name}</h2>
             <p className="text-text-muted text-sm mt-1">Operador</p>
             <div className="flex items-center gap-2 mt-2">
-              <span className="bg-background border border-surface/50 text-xs font-bold px-2 py-0.5 text-text-main">Nv. 1</span>
+              <span className="bg-background border border-surface/50 text-xs font-bold px-2 py-0.5 text-text-main">Nv. {status.level}</span>
               <span className={`text-xs font-bold px-2 py-0.5 flex items-center gap-1 border ${streak > 0 ? 'bg-primary/10 border-primary/30 text-primary' : 'bg-surface border-surface/50 text-text-muted'}`}>
                 <Flame size={12} className={streak > 0 ? "fill-primary" : ""} /> {streak} DIAS
               </span>
             </div>
+          </div>
+        </div>
+
+        <div className="mt-5">
+          <div className="flex justify-between items-end mb-1">
+            <span className="font-heading text-lg text-primary uppercase tracking-wider">{status.rank}</span>
+            <span className="text-[10px] text-text-muted font-bold tracking-wider">{status.xpIntoLevel} / {status.xpForNext} XP</span>
+          </div>
+          <div className="h-3 w-full bg-background border border-surface/50 p-0.5">
+            <div className="h-full bg-primary transition-all" style={{ width: `${status.progress}%` }} />
           </div>
         </div>
 

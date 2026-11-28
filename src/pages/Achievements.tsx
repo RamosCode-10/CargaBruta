@@ -9,7 +9,7 @@ export default function Achievements() {
 
   const achievements = [
     ...ACHIEVEMENTS.map((a) => ({ id: a.id, title: a.title, desc: a.goal, unlocked: a.isUnlocked(sessions) })),
-    { id: 5, title: '???', desc: 'Continue treinando para descobrir.', unlocked: false },
+    { id: 99, title: '???', desc: 'Continue treinando para descobrir.', unlocked: false },
   ];
 
   return (
