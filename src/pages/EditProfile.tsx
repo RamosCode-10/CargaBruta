@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import { ArrowLeft, Save, Droplets } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useUserStore, WATER_ML_PER_KG } from '../store/useUserStore';
+import Avatar from '../components/Avatar';
+import { fileToAvatar } from '../lib/image';
 
 const inputClass =
   'w-full bg-surface border-2 border-surface/50 p-4 text-text-main font-heading text-2xl outline-none focus:border-primary transition-colors';
@@ -29,6 +31,17 @@ export default function EditProfile() {
     navigate('/profile');
   };
 
+  const handlePhoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // permite escolher a mesma foto de novo
+    if (!file) return;
+    try {
+      user.setPhoto(await fileToAvatar(file));
+    } catch {
+      alert('Não consegui ler essa imagem. Tente outra foto.');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background pb-24">
       <header className="sticky top-0 z-10 bg-background/95 backdrop-blur-md p-4 border-b border-surface flex items-center gap-4">
@@ -39,6 +52,21 @@ export default function EditProfile() {
       </header>
 
       <main className="p-4 space-y-4">
+        <div className="flex items-center gap-4">
+          <Avatar name={name} photo={user.photo} className="w-24 h-24 bg-surface" textClassName="text-6xl" />
+          <div className="flex-1 space-y-2">
+            <label className="block w-full bg-primary/10 border border-primary/40 text-primary text-sm font-bold py-2 text-center cursor-pointer active:scale-[0.98] transition-transform">
+              <input type="file" accept="image/*" onChange={handlePhoto} className="hidden" />
+              {user.photo ? 'TROCAR FOTO' : 'ESCOLHER FOTO'}
+            </label>
+            {user.photo && (
+              <button onClick={() => user.setPhoto('')} className="w-full bg-surface border border-surface/50 text-text-muted text-sm font-bold py-2 active:scale-[0.98] transition-transform">
+                REMOVER FOTO
+              </button>
+            )}
+          </div>
+        </div>
+
         <div>
           <label className={labelClass}>NOME DE OPERADOR</label>
           <input type="text" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />

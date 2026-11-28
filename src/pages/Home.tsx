@@ -6,10 +6,12 @@ import { useRoutineStore } from '../store/useRoutineStore';
 import { useHistoryStore } from '../store/useHistoryStore';
 import { getStreak, getTodayKey } from '../lib/date';
 import OneRMCalculator from '../components/OneRMCalculator';
+import Avatar from '../components/Avatar';
 
 export default function Home() {
   const navigate = useNavigate();
   const userName = useUserStore((state) => state.name);
+  const photo = useUserStore((state) => state.photo);
   const waterGoal = useUserStore((state) => state.waterGoal);
   const dailyHistory = useWaterStore((state) => state.dailyHistory);
   const todayAmount = dailyHistory[getTodayKey()] || 0;
@@ -56,9 +58,7 @@ export default function Home() {
             OPERADOR: {userName.toUpperCase()}
           </h1>
         </div>
-        <div className="w-12 h-12 bg-surface border-2 border-primary rounded-none flex items-center justify-center">
-          <span className="font-heading text-2xl text-primary">{userName[0]}</span>
-        </div>
+        <Avatar name={userName} photo={photo} className="w-12 h-12 bg-surface" textClassName="text-2xl" />
       </header>
 
       {/* Card de Ofensiva */}

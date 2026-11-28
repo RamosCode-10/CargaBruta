@@ -5,16 +5,16 @@ import { useHistoryStore } from '../store/useHistoryStore';
 import { useWaterStore } from '../store/useWaterStore';
 import { getStreak } from '../lib/date';
 import { getPlayerStatus } from '../lib/achievements';
+import Avatar from '../components/Avatar';
 
 export default function Profile() {
   const navigate = useNavigate();
-  const { name, waterGoal } = useUserStore();
+  const { name, waterGoal, photo } = useUserStore();
   const dailyHistory = useWaterStore((state) => state.dailyHistory);
   const { sessions, getAllPRs } = useHistoryStore();
   
   const totalWorkouts = sessions.length;
   const totalVolume = sessions.reduce((acc, curr) => acc + curr.totalVolume, 0);
-  const initial = name ? name[0].toUpperCase() : '?';
   
   // Puxa os PRs e conta quantos exercícios diferentes têm recorde
   const prs = getAllPRs();
@@ -32,9 +32,7 @@ export default function Profile() {
 
       <div className="bg-surface border border-surface/50 p-5 relative">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 bg-background border-2 border-primary flex items-center justify-center">
-            <span className="font-heading text-4xl text-primary">{initial}</span>
-          </div>
+          <Avatar name={name} photo={photo} className="w-16 h-16 bg-background" textClassName="text-4xl" />
           <div>
             <h2 className="text-2xl font-heading text-text-main leading-none">{name}</h2>
             <p className="text-text-muted text-sm mt-1">Operador</p>
