@@ -6,7 +6,7 @@ export interface Exercise {
   name: string;
   sets: number;
   reps: number;
-  restTime: number; // <-- Novo campo: Tempo de descanso em segundos
+  restTime: number; // segundos
 }
 
 export interface Routine {

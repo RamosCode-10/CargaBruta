@@ -1,58 +1,36 @@
-import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import type { WorkoutSession } from '../store/useHistoryStore';
+import { getStreak } from './date';
+import { canNotify } from './notifications';
 
-// Calcula a ofensiva (mesma lógica da Home e do Perfil)
-export const getStreak = (sessions: WorkoutSession[]): number => {
-  if (sessions.length === 0) return 0;
-  const uniqueDates = Array.from(new Set(sessions.map((s) => s.date.split('T')[0]))).sort().reverse();
-  let streak = 0;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  for (let i = 0; i < uniqueDates.length; i++) {
-    const sessionDate = new Date(uniqueDates[i] + 'T00:00:00');
-    const diffDays = Math.floor((today.getTime() - sessionDate.getTime()) / (1000 * 3600 * 24));
-    if (diffDays === streak) streak++;
-    else if (diffDays > streak) break;
-  }
-  return streak;
-};
-
-interface Achievement {
+export interface Achievement {
   id: number;
   title: string;
-  desc: string;
+  goal: string; // como desbloquear (tela de Conquistas)
+  unlockedMsg: string; // mensagem da notificação
   isUnlocked: (sessions: WorkoutSession[]) => boolean;
 }
 
-// Definição das conquistas (mesmos critérios da tela de Conquistas)
-const ACHIEVEMENTS: Achievement[] = [
-  { id: 1, title: 'Primeiro Sangue', desc: 'Você concluiu seu primeiro treino!', isUnlocked: (s) => s.length >= 1 },
-  { id: 2, title: 'Máquina de Guerra', desc: '10 treinos concluídos! Você é uma máquina.', isUnlocked: (s) => s.length >= 10 },
-  { id: 3, title: 'Cavalo de Aço', desc: '10.000 kg levantados no total! Monstro.', isUnlocked: (s) => s.reduce((acc, curr) => acc + curr.totalVolume, 0) >= 10000 },
-  { id: 4, title: 'Inabalável', desc: 'Ofensiva de 3 dias! Ninguém te para.', isUnlocked: (s) => getStreak(s) >= 3 },
+const totalVolume = (s: WorkoutSession[]) => s.reduce((acc, cur) => acc + cur.totalVolume, 0);
+
+export const ACHIEVEMENTS: Achievement[] = [
+  { id: 1, title: 'Primeiro Sangue', goal: 'Conclua seu primeiro treino.', unlockedMsg: 'Você concluiu seu primeiro treino!', isUnlocked: (s) => s.length >= 1 },
+  { id: 2, title: 'Máquina de Guerra', goal: 'Conclua 10 treinos.', unlockedMsg: '10 treinos concluídos! Você é uma máquina.', isUnlocked: (s) => s.length >= 10 },
+  { id: 3, title: 'Cavalo de Aço', goal: 'Levante um total de 10.000 kg.', unlockedMsg: '10.000 kg levantados no total! Monstro.', isUnlocked: (s) => totalVolume(s) >= 10000 },
+  { id: 4, title: 'Inabalável', goal: 'Mantenha uma ofensiva de 3 dias.', unlockedMsg: 'Ofensiva de 3 dias! Ninguém te para.', isUnlocked: (s) => getStreak(s) >= 3 },
 ];
 
+/** Notifica as conquistas desbloqueadas entre o histórico antes e depois do treino. */
 export const checkAchievements = async (before: WorkoutSession[], after: WorkoutSession[]): Promise<void> => {
-  // Descobre quais conquistas foram desbloqueadas AGORA
   const newOnes = ACHIEVEMENTS.filter((a) => !a.isUnlocked(before) && a.isUnlocked(after));
-  if (newOnes.length === 0) return;
-
-  // Se estiver no navegador, ignora a notificação nativa
-  if (!Capacitor.isNativePlatform()) return;
-
-  let perm = await LocalNotifications.checkPermissions();
-  if (perm.display !== 'granted') {
-    perm = await LocalNotifications.requestPermissions();
-  }
-  if (perm.display !== 'granted') return;
+  if (newOnes.length === 0 || !(await canNotify())) return;
 
   await LocalNotifications.schedule({
     notifications: newOnes.map((a) => ({
       id: a.id,
       title: '🏆 CONQUISTA DESBLOQUEADA!',
-      body: `${a.title}: ${a.desc}`,
-      isExactNotification: false, // Evita pedir permissão de alarme
+      body: `${a.title}: ${a.unlockedMsg}`,
+      isExactNotification: false, // evita pedir permissão de alarme exato
     })),
   });
 };

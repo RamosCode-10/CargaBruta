@@ -151,7 +151,7 @@ export default function Progress() {
                 <Tooltip 
                   contentStyle={{ backgroundColor: '#1A1A1E', borderColor: '#FF4D00', borderRadius: '0px', color: '#F4F4F6' }} 
                   itemStyle={{ color: '#FF4D00', fontWeight: 'bold' }}
-                  formatter={(value: number) => [`${value} KG`, 'Carga Máxima']}
+                  formatter={(value) => [`${value} KG`, 'Carga Máxima']}
                 />
                 <Line type="monotone" dataKey="weight" stroke="#FF4D00" strokeWidth={3} dot={{ fill: '#FF4D00', strokeWidth: 2 }} activeDot={{ r: 6 }} />
               </LineChart>

@@ -23,7 +23,7 @@ interface HistoryState {
   addSession: (session: Omit<WorkoutSession, 'id'>) => void;
   clearHistory: () => void;
   getLastWeightForExercise: (exerciseId: string) => number | null;
-  getAllPRs: () => Record<string, number>; // Nova função
+  getAllPRs: () => Record<string, number>;
 }
 
 export const useHistoryStore = create<HistoryState>()(
@@ -52,7 +52,7 @@ export const useHistoryStore = create<HistoryState>()(
         return null;
       },
 
-      // Nova função: Varre todo o histórico e pega o maior peso por exercício
+      // Maior peso já levantado por exercício
       getAllPRs: () => {
         const { sessions } = get();
         const prs: Record<string, number> = {};

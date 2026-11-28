@@ -1,63 +1,15 @@
 import { ArrowLeft, Award, Lock, CheckCircle2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useHistoryStore } from '../store/useHistoryStore';
+import { ACHIEVEMENTS } from '../lib/achievements';
 
 export default function Achievements() {
   const navigate = useNavigate();
   const { sessions } = useHistoryStore();
 
-  // Calcula os dados atuais para ver se a conquista foi batida
-  const totalWorkouts = sessions.length;
-  const totalVolume = sessions.reduce((acc, curr) => acc + curr.totalVolume, 0);
-  
-  const getStreak = () => {
-    if (sessions.length === 0) return 0;
-    const uniqueDates = Array.from(new Set(sessions.map(s => s.date.split('T')[0]))).sort().reverse();
-    let streak = 0;
-    const today = new Date();
-    today.setHours(0,0,0,0);
-    for (let i = 0; i < uniqueDates.length; i++) {
-        const sessionDate = new Date(uniqueDates[i] + 'T00:00:00');
-        const diffDays = Math.floor((today.getTime() - sessionDate.getTime()) / (1000 * 3600 * 24));
-        if (diffDays === streak) streak++;
-        else if (diffDays > streak) break;
-    }
-    return streak;
-  };
-  const currentStreak = getStreak();
-
-  // Lista de Conquistas
   const achievements = [
-    { 
-      id: 1, 
-      title: 'Primeiro Sangue', 
-      desc: 'Conclua seu primeiro treino.', 
-      unlocked: totalWorkouts >= 1 
-    },
-    { 
-      id: 2, 
-      title: 'Máquina de Guerra', 
-      desc: 'Conclua 10 treinos.', 
-      unlocked: totalWorkouts >= 10 
-    },
-    { 
-      id: 3, 
-      title: 'Cavalo de Aço', 
-      desc: 'Levante um total de 10.000 kg.', 
-      unlocked: totalVolume >= 10000 
-    },
-    { 
-      id: 4, 
-      title: 'Inabalável', 
-      desc: 'Mantenha uma ofensiva de 3 dias.', 
-      unlocked: currentStreak >= 3 
-    },
-    { 
-      id: 5, 
-      title: '???', 
-      desc: 'Continue treinando para descobrir.', 
-      unlocked: false 
-    },
+    ...ACHIEVEMENTS.map((a) => ({ id: a.id, title: a.title, desc: a.goal, unlocked: a.isUnlocked(sessions) })),
+    { id: 5, title: '???', desc: 'Continue treinando para descobrir.', unlocked: false },
   ];
 
   return (

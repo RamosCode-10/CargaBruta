@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Check, Timer, X, CheckCircle2 } from 'lucide-react';
 import { useWorkoutStore } from '../store/useWorkoutStore';
 import { useRoutineStore } from '../store/useRoutineStore';
-import { useHistoryStore } from '../store/useHistoryStore';
-import { checkAchievements } from '../lib/achievements'; // <-- Importação da função de conquistas
+import { useHistoryStore, type SetLog } from '../store/useHistoryStore';
+import { checkAchievements } from '../lib/achievements';
+import { formatTime } from '../lib/format';
 
 export default function Workout() {
   const navigate = useNavigate();
@@ -40,12 +41,6 @@ export default function Workout() {
     }, 1000);
     return () => clearInterval(interval);
   }, [restTimeLeft]);
-
-  const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  };
 
   // Inicializa os inputs com a memória de carga
   useEffect(() => {
@@ -106,7 +101,7 @@ export default function Workout() {
   const handleFinishWorkout = () => {
     let totalVolume = 0;
     let totalSets = 0;
-    const details: any[] = [];
+    const details: SetLog[] = [];
     
     activeRoutine.exercises.forEach(ex => {
       for (let i = 1; i <= ex.sets; i++) {

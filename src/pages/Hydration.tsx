@@ -3,6 +3,9 @@ import { Droplets, Plus, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useUserStore } from '../store/useUserStore';
 import { useWaterStore } from '../store/useWaterStore';
+import { getTodayKey, getWeekKeys } from '../lib/date';
+
+const WEEK_LABELS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 
 export default function Hydration() {
   const navigate = useNavigate();
@@ -10,44 +13,20 @@ export default function Hydration() {
   const { dailyHistory, addWater } = useWaterStore();
   const [customAmount, setCustomAmount] = useState('');
 
-  const getTodayKey = () => {
-  const now = new Date();
-  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-  return now.toISOString().split('T')[0];
-};
-  const todayAmount = dailyHistory[getTodayKey()] || 0;
-  const progress = Math.min((todayAmount / waterGoal) * 100, 100);
+  const todayKey = getTodayKey();
+  const todayAmount = dailyHistory[todayKey] || 0;
+  const progress = waterGoal > 0 ? Math.min((todayAmount / waterGoal) * 100, 100) : 0;
 
   const handleAdd = (amount: number) => {
     addWater(amount);
   };
 
-  // Lógica para a Missão Semanal (Segunda a Domingo)
-  const getWeekDays = () => {
-    const today = new Date();
-    const currentDay = today.getDay(); // 0 (Dom) a 6 (Sáb)
-    // Ajusta para Segunda ser o dia 0 da semana
-    const distanceToMonday = currentDay === 0 ? 6 : currentDay - 1;
-    const monday = new Date(today);
-    monday.setDate(today.getDate() - distanceToMonday);
-
-    const week = [];
-    for (let i = 0; i < 7; i++) {
-      const day = new Date(monday);
-      day.setDate(monday.getDate() + i);
-      const dateKey = day.toISOString().split('T')[0];
-      
-      week.push({
-        label: ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'][i],
-        amount: dailyHistory[dateKey] || 0,
-        isToday: dateKey === getTodayKey(),
-        isPast: day < today && dateKey !== getTodayKey(),
-      });
-    }
-    return week;
-  };
-
-  const week = getWeekDays();
+  // Missão semanal (segunda a domingo)
+  const week = getWeekKeys().map((key, i) => ({
+    label: WEEK_LABELS[i],
+    amount: dailyHistory[key] || 0,
+    isToday: key === todayKey,
+  }));
 
   return (
     <div className="p-4 space-y-6 pb-24">
@@ -127,7 +106,7 @@ export default function Hydration() {
         <div className="bg-surface border border-surface/50 p-4">
           <div className="flex justify-between gap-1">
             {week.map((day, i) => {
-              const hitGoal = day.amount >= waterGoal;
+              const hitGoal = waterGoal > 0 && day.amount >= waterGoal;
               return (
                 <div key={i} className="flex flex-col items-center gap-2 flex-1">
                   <span className={`text-[10px] font-bold ${day.isToday ? 'text-blue-400' : 'text-text-muted'}`}>

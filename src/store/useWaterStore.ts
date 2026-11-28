@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { getTodayKey } from '../lib/date';
 
 interface WaterState {
   dailyHistory: Record<string, number>;
@@ -7,38 +8,21 @@ interface WaterState {
   resetToday: () => void;
 }
 
-// FUNÇÃO CORRIGIDA: Pega a data local do celular, não a de Londres (UTC)
-const getTodayKey = () => {
-  const now = new Date();
-  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-  return now.toISOString().split('T')[0];
-};
-
 export const useWaterStore = create<WaterState>()(
   persist(
     (set) => ({
       dailyHistory: {},
-      
+
       addWater: (amount) => set((state) => {
         const today = getTodayKey();
-        const currentAmount = state.dailyHistory[today] || 0;
         return {
-          dailyHistory: {
-            ...state.dailyHistory,
-            [today]: currentAmount + amount
-          }
+          dailyHistory: { ...state.dailyHistory, [today]: (state.dailyHistory[today] || 0) + amount },
         };
       }),
 
-      resetToday: () => set((state) => {
-        const today = getTodayKey();
-        return {
-          dailyHistory: {
-            ...state.dailyHistory,
-            [today]: 0
-          }
-        };
-      }),
+      resetToday: () => set((state) => ({
+        dailyHistory: { ...state.dailyHistory, [getTodayKey()]: 0 },
+      })),
     }),
     { name: 'carga-bruta-water' }
   )

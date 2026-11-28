@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Calculator, Timer, Play, Square, RotateCcw } from 'lucide-react';
+import { formatTime } from '../lib/format';
 
 export default function Tools() {
   // --- Lógica da Calculadora de 1RM ---
@@ -40,12 +41,6 @@ export default function Tools() {
   const resetTimer = () => {
     setIsRunning(false);
     setTimeLeft(60);
-  };
-
-  const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
   return (

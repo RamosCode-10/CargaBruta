@@ -2,6 +2,7 @@ import { Settings, Heart, Shield, ChevronRight, Award, Flame } from 'lucide-reac
 import { useNavigate } from 'react-router-dom';
 import { useUserStore } from '../store/useUserStore';
 import { useHistoryStore } from '../store/useHistoryStore';
+import { getStreak } from '../lib/date';
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -16,21 +17,7 @@ export default function Profile() {
   const prs = getAllPRs();
   const totalPRs = Object.keys(prs).length;
 
-  const getStreak = () => {
-    if (sessions.length === 0) return 0;
-    const uniqueDates = Array.from(new Set(sessions.map(s => s.date.split('T')[0]))).sort().reverse();
-    let streak = 0;
-    const today = new Date();
-    today.setHours(0,0,0,0);
-    for (let i = 0; i < uniqueDates.length; i++) {
-        const sessionDate = new Date(uniqueDates[i] + 'T00:00:00');
-        const diffDays = Math.floor((today.getTime() - sessionDate.getTime()) / (1000 * 3600 * 24));
-        if (diffDays === streak) streak++;
-        else if (diffDays > streak) break;
-    }
-    return streak;
-  };
-  const streak = getStreak();
+  const streak = getStreak(sessions);
 
   return (
     <div className="p-4 space-y-6 pb-24">
@@ -66,8 +53,7 @@ export default function Profile() {
             <span className="text-[10px] text-text-muted font-bold tracking-wider">VOLUME KG</span>
           </div>
           <div className="bg-background p-2 text-center">
-            {/* AQUI ESTÁ A CORREÇÃO DOS RECORDES */}
-            <span className="block font-heading text-xl text-text-main">{totalPRs}</span>
+                        <span className="block font-heading text-xl text-text-main">{totalPRs}</span>
             <span className="text-[10px] text-text-muted font-bold tracking-wider">RECORDES</span>
           </div>
         </div>

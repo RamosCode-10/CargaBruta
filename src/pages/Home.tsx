@@ -4,40 +4,24 @@ import { useUserStore } from '../store/useUserStore';
 import { useWaterStore } from '../store/useWaterStore';
 import { useRoutineStore } from '../store/useRoutineStore';
 import { useHistoryStore } from '../store/useHistoryStore';
+import { getStreak, getTodayKey } from '../lib/date';
 
 export default function Home() {
   const navigate = useNavigate();
   const userName = useUserStore((state) => state.name);
   const waterGoal = useUserStore((state) => state.waterGoal);
   const dailyHistory = useWaterStore((state) => state.dailyHistory);
-  const now = new Date();
-now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-const todayKey = now.toISOString().split('T')[0];
-  const todayAmount = dailyHistory[todayKey] || 0;
+  const todayAmount = dailyHistory[getTodayKey()] || 0;
+  const waterProgress = waterGoal > 0 ? Math.min((todayAmount / waterGoal) * 100, 100) : 0;
 
   const { routines, activeRoutineId } = useRoutineStore();
   const activeRoutine = routines.find(r => r.id === activeRoutineId);
   
   const { sessions } = useHistoryStore();
 
-  // Lógica da Ofensiva (Streak)
-  const getStreak = () => {
-    if (sessions.length === 0) return 0;
-    const uniqueDates = Array.from(new Set(sessions.map(s => s.date.split('T')[0]))).sort().reverse();
-    let streak = 0;
-    const today = new Date();
-    today.setHours(0,0,0,0);
-    for (let i = 0; i < uniqueDates.length; i++) {
-        const sessionDate = new Date(uniqueDates[i] + 'T00:00:00');
-        const diffDays = Math.floor((today.getTime() - sessionDate.getTime()) / (1000 * 3600 * 24));
-        if (diffDays === streak) streak++;
-        else if (diffDays > streak) break;
-    }
-    return streak;
-  };
-  const streak = getStreak();
+  const streak = getStreak(sessions);
 
-  // NOVA FUNÇÃO: Cálculo Dinâmico de Tempo
+  // Tempo estimado do treino (execução + descanso)
   const calculateEstimatedMinutes = () => {
     if (!activeRoutine) return 0;
     
@@ -125,8 +109,7 @@ const todayKey = now.toISOString().split('T')[0];
                 </div>
                 <div className="bg-background p-3 border border-surface/50 text-center">
                   <span className="block text-xs text-text-muted mb-1">TEMPO EST.</span>
-                  {/* Exibindo o tempo dinâmico */}
-                  <span className="font-heading text-2xl text-text-main">{estimatedMinutes} MIN</span>
+                                    <span className="font-heading text-2xl text-text-main">{estimatedMinutes} MIN</span>
                 </div>
               </div>
               <button onClick={() => navigate('/workout')} className="w-full bg-primary text-background font-heading text-2xl py-3 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform uppercase tracking-wider">
@@ -148,7 +131,7 @@ const todayKey = now.toISOString().split('T')[0];
             <span className="font-heading text-lg text-blue-400">{todayAmount} / {(waterGoal / 1000).toFixed(1)}L</span>
           </div>
           <div className="h-3 w-full bg-background border border-surface/50 p-0.5">
-             <div className="h-full bg-blue-500 transition-all" style={{ width: `${Math.min((todayAmount / waterGoal) * 100, 100)}%` }} />
+             <div className="h-full bg-blue-500 transition-all" style={{ width: `${waterProgress}%` }} />
           </div>
         </div>
       </div>

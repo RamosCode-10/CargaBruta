@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Trophy, Clock, Flame, ArrowRight, Home } from 'lucide-react';
-import { useHistoryStore } from '../store/useHistoryStore';
+import { useHistoryStore, type SetLog } from '../store/useHistoryStore';
 
 export default function WorkoutSummary() {
   const location = useLocation();
@@ -27,7 +27,7 @@ export default function WorkoutSummary() {
     });
 
     const currentSessionMax: Record<string, number> = {};
-    session.details?.forEach((d: any) => {
+    session.details?.forEach((d: SetLog) => {
       if (!currentSessionMax[d.exerciseName] || d.weight > currentSessionMax[d.exerciseName]) {
         currentSessionMax[d.exerciseName] = d.weight;
       }
