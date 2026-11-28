@@ -21,6 +21,13 @@ export default function Hydration() {
     addWater(amount);
   };
 
+  const handleCustomAdd = () => {
+    const amount = parseInt(customAmount, 10);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 5000) return;
+    handleAdd(amount);
+    setCustomAmount('');
+  };
+
   // Missão semanal (segunda a domingo)
   const week = getWeekKeys().map((key, i) => ({
     label: WEEK_LABELS[i],
@@ -47,7 +54,7 @@ export default function Hydration() {
 
       {/* Card Principal (Hoje) */}
       <div className="bg-surface border border-surface/50 p-6 flex flex-col items-center relative overflow-hidden">
-        <Droplets className="absolute -right-4 -bottom-4 text-blue-500/5" size={150} />
+        <Droplets className="absolute -right-4 -bottom-4 text-blue-500/5 pointer-events-none" size={150} />
         
         <span className="text-text-muted font-bold tracking-widest text-xs mb-2">CONSUMO HOJE</span>
         
@@ -65,7 +72,7 @@ export default function Hydration() {
         </div>
 
         {/* Botões Rápidos */}
-        <div className="w-full grid grid-cols-2 gap-3 mb-3">
+        <div className="relative z-10 w-full grid grid-cols-2 gap-3 mb-3">
           <button onClick={() => handleAdd(200)} className="bg-background border border-surface/50 py-3 font-heading text-lg text-text-main active:bg-surface transition-colors flex items-center justify-center gap-2">
             <Plus size={16} /> 200 ml
           </button>
@@ -81,17 +88,14 @@ export default function Hydration() {
             <input 
               type="number" 
               placeholder="Outro"
+              inputMode="numeric"
+              onKeyDown={(e) => { if (e.key === 'Enter') handleCustomAdd(); }}
               value={customAmount}
               onChange={(e) => setCustomAmount(e.target.value)}
               className="w-full bg-transparent text-center font-heading text-lg text-blue-400 outline-none min-w-0"
             />
             <button 
-              onClick={() => {
-                if (customAmount) {
-                  handleAdd(parseInt(customAmount));
-                  setCustomAmount('');
-                }
-              }} 
+              onClick={handleCustomAdd} 
               className="bg-blue-500/20 px-3 text-blue-400 active:bg-blue-500/40"
             >
               <Plus size={20} />
