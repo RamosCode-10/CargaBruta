@@ -2,13 +2,17 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 interface WaterState {
-  // Formato: { "2023-10-25": 2500, "2023-10-26": 3000 }
   dailyHistory: Record<string, number>;
   addWater: (amount: number) => void;
   resetToday: () => void;
 }
 
-const getTodayKey = () => new Date().toISOString().split('T')[0];
+// FUNÇÃO CORRIGIDA: Pega a data local do celular, não a de Londres (UTC)
+const getTodayKey = () => {
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  return now.toISOString().split('T')[0];
+};
 
 export const useWaterStore = create<WaterState>()(
   persist(

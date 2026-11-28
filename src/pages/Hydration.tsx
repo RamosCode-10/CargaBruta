@@ -10,7 +10,11 @@ export default function Hydration() {
   const { dailyHistory, addWater } = useWaterStore();
   const [customAmount, setCustomAmount] = useState('');
 
-  const getTodayKey = () => new Date().toISOString().split('T')[0];
+  const getTodayKey = () => {
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  return now.toISOString().split('T')[0];
+};
   const todayAmount = dailyHistory[getTodayKey()] || 0;
   const progress = Math.min((todayAmount / waterGoal) * 100, 100);
 

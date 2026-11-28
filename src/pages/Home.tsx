@@ -10,7 +10,9 @@ export default function Home() {
   const userName = useUserStore((state) => state.name);
   const waterGoal = useUserStore((state) => state.waterGoal);
   const dailyHistory = useWaterStore((state) => state.dailyHistory);
-  const todayKey = new Date().toISOString().split('T')[0];
+  const now = new Date();
+now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+const todayKey = now.toISOString().split('T')[0];
   const todayAmount = dailyHistory[todayKey] || 0;
 
   const { routines, activeRoutineId } = useRoutineStore();
