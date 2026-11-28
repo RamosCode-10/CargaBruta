@@ -23,7 +23,7 @@ export default function Profile() {
     <div className="p-4 space-y-6 pb-24">
       <header className="flex justify-between items-center pt-4">
         <h1 className="text-4xl font-heading text-primary uppercase tracking-wider">Perfil</h1>
-        <button className="p-2 bg-surface border border-surface/50 text-text-muted active:scale-95"><Settings size={20} /></button>
+        <button onClick={() => navigate('/edit-profile')} className="p-2 bg-surface border border-surface/50 text-text-muted active:scale-95"><Settings size={20} /></button>
       </header>
 
       <div className="bg-surface border border-surface/50 p-5 relative">

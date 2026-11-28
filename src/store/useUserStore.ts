@@ -1,13 +1,20 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-interface UserState {
+/** Meta de água sugerida: 35 ml por kg de peso corporal. */
+export const WATER_ML_PER_KG = 35;
+
+interface UserData {
   name: string;
   weight: number;
   height: number;
+  waterGoal: number; // meta diária em ml
+}
+
+interface UserState extends UserData {
   isOnboarded: boolean;
-  waterGoal: number; // Meta diária de água em ml
   setUser: (name: string, weight: number, height: number) => void;
+  updateUser: (data: UserData) => void;
   clearUser: () => void;
 }
 
@@ -19,17 +26,14 @@ export const useUserStore = create<UserState>()(
       height: 0,
       isOnboarded: false,
       waterGoal: 0,
-      
-      setUser: (name, weight, height) => {
-        // Cálculo da água: 35ml por kg de peso corporal (padrão para quem treina)
-        const calculatedGoal = Math.round(weight * 35); 
-        set({ name, weight, height, isOnboarded: true, waterGoal: calculatedGoal });
-      },
-      
+
+      setUser: (name, weight, height) =>
+        set({ name, weight, height, isOnboarded: true, waterGoal: Math.round(weight * WATER_ML_PER_KG) }),
+
+      updateUser: (data) => set(data),
+
       clearUser: () => set({ name: '', weight: 0, height: 0, isOnboarded: false, waterGoal: 0 }),
     }),
-    {
-      name: 'carga-bruta-user',
-    }
+    { name: 'carga-bruta-user' }
   )
 );

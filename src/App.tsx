@@ -13,6 +13,7 @@ import CreateWorkout from './pages/CreateWorkout';
 import Privacy from './pages/Privacy';
 import Achievements from './pages/Achievements';
 import Donation from './pages/Donation';
+import EditProfile from './pages/EditProfile';
 import WorkoutSummary from './pages/WorkoutSummary';
 
 function App() {
@@ -36,6 +37,7 @@ function App() {
           <Route path="create-workout" element={<CreateWorkout />} />
           <Route path="progress" element={<Progress />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="edit-profile" element={<EditProfile />} />
           <Route path="hydration" element={<Hydration />} />
           <Route path="privacy" element={<Privacy />} />
           <Route path="achievements" element={<Achievements />} />
