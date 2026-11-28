@@ -1,15 +1,28 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Trophy, Clock, Flame, ArrowRight, Home } from 'lucide-react';
+import { CheckCircle2, Trophy, Clock, Flame, ArrowRight, Home, Zap, Award } from 'lucide-react';
 import { useHistoryStore, type SetLog } from '../store/useHistoryStore';
+import { useUserStore } from '../store/useUserStore';
+import { useWaterStore } from '../store/useWaterStore';
+import { getPlayerStatus } from '../lib/achievements';
+import { MIN_SETS_FOR_XP } from '../lib/xp';
 
 export default function WorkoutSummary() {
   const location = useLocation();
   const navigate = useNavigate();
   const { sessions } = useHistoryStore();
+  const waterGoal = useUserStore((state) => state.waterGoal);
+  const dailyHistory = useWaterStore((state) => state.dailyHistory);
   
   const session = location.state?.session;
   const [newPRs, setNewPRs] = useState<{ name: string; weight: number }[]>([]);
+
+  // XP ganho = XP depois do treino - XP antes (o último item de sessions é o treino que acabou de ser salvo)
+  const xpBefore = getPlayerStatus(sessions.slice(0, -1), dailyHistory, waterGoal);
+  const xpAfter = getPlayerStatus(sessions, dailyHistory, waterGoal);
+  const xpGained = xpAfter.xp - xpBefore.xp;
+  const leveledUp = xpAfter.level > xpBefore.level;
+  const rankedUp = xpAfter.rank !== xpBefore.rank;
 
   useEffect(() => {
     if (!session) return;
@@ -81,6 +94,31 @@ export default function WorkoutSummary() {
             <span className="block font-heading text-3xl text-primary">{session.totalVolume}</span>
             <span className="text-[10px] text-text-muted font-bold tracking-widest">VOLUME (KG)</span>
           </div>
+        </div>
+
+        <div className="bg-surface border border-primary/30 p-4">
+          <div className="flex items-center justify-between mb-2">
+            <span className="font-heading text-3xl text-primary flex items-center gap-2">
+              <Zap size={24} className="fill-primary" /> +{xpGained} XP
+            </span>
+            <span className="text-[10px] font-bold text-text-muted tracking-widest">NV. {xpAfter.level} · {xpAfter.rank.toUpperCase()}</span>
+          </div>
+          <div className="h-3 w-full bg-background border border-surface/50 p-0.5">
+            <div className="h-full bg-primary transition-all" style={{ width: `${xpAfter.progress}%` }} />
+          </div>
+          <span className="block text-[10px] text-text-muted font-bold tracking-wider mt-1 text-right">{xpAfter.xpIntoLevel} / {xpAfter.xpForNext} XP</span>
+          {xpGained === 0 && session.totalSets < MIN_SETS_FOR_XP && (
+            <p className="text-xs text-text-muted mt-2">Treino com menos de {MIN_SETS_FOR_XP} séries não rende XP.</p>
+          )}
+          {leveledUp && (
+            <div className="mt-3 bg-primary/10 border border-primary/40 p-3 flex items-center gap-3">
+              <Award className="text-primary shrink-0" size={28} />
+              <div>
+                <span className="block font-heading text-xl text-primary leading-none">SUBIU DE NÍVEL! NV. {xpAfter.level}</span>
+                {rankedUp && <span className="block text-xs text-text-muted mt-1">Nova patente: <strong className="text-text-main">{xpAfter.rank}</strong></span>}
+              </div>
+            </div>
+          )}
         </div>
 
         {newPRs.length > 0 && (
