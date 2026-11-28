@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Plus, Trash2, CheckCircle2, Dumbbell, ChevronRight, Info, ClipboardList, Pencil } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, CheckCircle2, Dumbbell, ChevronRight, Info, ClipboardList, Pencil, ChevronUp, ChevronDown, Check } from 'lucide-react';
 import { useRoutineStore, type Exercise } from '../store/useRoutineStore';
 import { TEMPLATE_PLANS, type TemplatePlan } from '../lib/templates';
 
 export default function CreateWorkout() {
   const navigate = useNavigate();
-  const { routines, addRoutine, addExercise, removeExercise, setExerciseNote, setActiveRoutine, deleteRoutine, activeRoutineId } = useRoutineStore();
+  const { routines, addRoutine, addExercise, removeExercise, updateExercise, moveExercise, renameRoutine, setActiveRoutine, deleteRoutine, activeRoutineId } = useRoutineStore();
 
   const [routineName, setRoutineName] = useState('');
   const [isCreating, setIsCreating] = useState(false);
@@ -14,6 +14,12 @@ export default function CreateWorkout() {
   const [showTemplates, setShowTemplates] = useState(false);
   const [noteEditId, setNoteEditId] = useState<string | null>(null);
   const [noteText, setNoteText] = useState('');
+  const [editName, setEditName] = useState('');
+  const [editSets, setEditSets] = useState('');
+  const [editReps, setEditReps] = useState('');
+  const [editRest, setEditRest] = useState('');
+  const [renaming, setRenaming] = useState(false);
+  const [renameText, setRenameText] = useState('');
 
   const [exName, setExName] = useState('');
   const [exSets, setExSets] = useState('3');
@@ -55,14 +61,45 @@ export default function CreateWorkout() {
 
   const selectedRoutine = routines.find(r => r.id === currentRoutineId);
 
+  const clamp = (value: string, min: number, max: number, fallback: number): number => {
+    const n = parseInt(value, 10);
+    return Number.isFinite(n) ? Math.min(Math.max(n, min), max) : fallback;
+  };
+
   const openNote = (ex: Exercise) => {
     setNoteEditId(ex.id);
+    setEditName(ex.name);
+    setEditSets(String(ex.sets));
+    setEditReps(String(ex.reps));
+    setEditRest(String(ex.restTime));
     setNoteText(ex.note ?? '');
   };
 
   const saveNote = () => {
-    if (selectedRoutine && noteEditId) setExerciseNote(selectedRoutine.id, noteEditId, noteText.trim());
+    const original = selectedRoutine?.exercises.find((e) => e.id === noteEditId);
+    if (selectedRoutine && noteEditId && original) {
+      updateExercise(selectedRoutine.id, noteEditId, {
+        name: editName.trim() || original.name,
+        sets: clamp(editSets, 1, 20, original.sets),
+        reps: clamp(editReps, 1, 100, original.reps),
+        restTime: clamp(editRest, 0, 600, original.restTime),
+        note: noteText.trim() || undefined,
+      });
+    }
     setNoteEditId(null);
+  };
+
+  const exerciseCount = selectedRoutine?.exercises.length ?? 0;
+
+  const startRename = () => {
+    setRenameText(selectedRoutine?.name ?? '');
+    setRenaming(true);
+  };
+
+  const saveRename = () => {
+    const name = renameText.trim();
+    if (selectedRoutine && name) renameRoutine(selectedRoutine.id, name);
+    setRenaming(false);
   };
 
   // --- TELA DE MODELOS PRONTOS ---
@@ -225,12 +262,28 @@ export default function CreateWorkout() {
     <div className="min-h-screen bg-background pb-24">
       <header className="sticky top-0 z-10 bg-background/95 backdrop-blur-md p-4 border-b border-surface flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <button onClick={() => setCurrentRoutineId(null)} className="p-2 bg-surface border border-surface/50 text-text-muted active:scale-95">
+          <button onClick={() => { setRenaming(false); setNoteEditId(null); setCurrentRoutineId(null); }} className="p-2 bg-surface border border-surface/50 text-text-muted active:scale-95">
             <ArrowLeft size={24} />
           </button>
-          <h1 className="text-2xl font-heading text-primary uppercase tracking-wider truncate max-w-[200px]">
-            {selectedRoutine?.name}
-          </h1>
+          {renaming ? (
+            <div className="flex items-center gap-2 min-w-0">
+              <input
+                autoFocus
+                value={renameText}
+                onChange={(e) => setRenameText(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') saveRename(); }}
+                className="w-40 min-w-0 bg-background border border-primary p-1 text-xl font-heading text-primary uppercase outline-none"
+              />
+              <button onClick={saveRename} aria-label="Salvar nome" className="p-2 bg-primary text-background active:scale-95"><Check size={18} /></button>
+            </div>
+          ) : (
+            <button onClick={startRename} aria-label="Renomear ficha" className="flex items-center gap-2 min-w-0 text-left">
+              <h1 className="text-2xl font-heading text-primary uppercase tracking-wider truncate max-w-[180px]">
+                {selectedRoutine?.name}
+              </h1>
+              <Pencil size={16} className="text-text-muted shrink-0" />
+            </button>
+          )}
         </div>
         <button onClick={() => {
             if(selectedRoutine) {
@@ -282,23 +335,49 @@ export default function CreateWorkout() {
             <div className="bg-surface border border-dashed border-surface/50 p-6 text-center text-text-muted">Nenhum exercício adicionado.</div>
           ) : (
             <div className="space-y-2">
-              {selectedRoutine?.exercises.map((ex) => (
+              {selectedRoutine?.exercises.map((ex, i) => (
                 <div key={ex.id} className="bg-surface border border-surface/50 p-3">
                   <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-background flex items-center justify-center border border-surface/50"><Dumbbell size={14} className="text-primary" /></div>
-                    <div>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-8 h-8 shrink-0 bg-background flex items-center justify-center border border-surface/50"><Dumbbell size={14} className="text-primary" /></div>
+                    <div className="min-w-0">
                       <span className="block font-bold text-text-main">{ex.name}</span>
                       <span className="text-xs text-text-muted">{ex.sets} séries x {ex.reps} reps • {ex.restTime}s descanso</span>
                     </div>
                   </div>
-                  <div className="flex items-center">
-                    <button onClick={() => openNote(ex)} aria-label="Anotação do exercício" className={`p-2 active:scale-95 ${ex.note ? 'text-primary' : 'text-text-muted'}`}><Pencil size={18} /></button>
+                  <div className="flex items-center shrink-0">
+                    <div className="flex flex-col">
+                      <button onClick={() => selectedRoutine && moveExercise(selectedRoutine.id, ex.id, -1)} disabled={i === 0} aria-label="Subir exercício" className="px-2 py-0.5 text-text-muted disabled:opacity-20 active:scale-95"><ChevronUp size={18} /></button>
+                      <button onClick={() => selectedRoutine && moveExercise(selectedRoutine.id, ex.id, 1)} disabled={i === exerciseCount - 1} aria-label="Descer exercício" className="px-2 py-0.5 text-text-muted disabled:opacity-20 active:scale-95"><ChevronDown size={18} /></button>
+                    </div>
+                    <button onClick={() => openNote(ex)} aria-label="Editar exercício" className={`p-2 active:scale-95 ${ex.note ? 'text-primary' : 'text-text-muted'}`}><Pencil size={18} /></button>
                     <button onClick={() => selectedRoutine && removeExercise(selectedRoutine.id, ex.id)} className="p-2 text-red-500/70 active:scale-95"><Trash2 size={18} /></button>
                   </div>
                   </div>
                   {noteEditId === ex.id ? (
                     <div className="mt-3 space-y-2">
+                      <label className="block text-[10px] font-bold text-text-muted tracking-widest">NOME DO EXERCÍCIO</label>
+                      <input
+                        type="text"
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        className="w-full bg-background border border-surface/50 p-3 text-text-main font-heading text-lg outline-none focus:border-primary"
+                      />
+                      <div className="flex gap-3">
+                        <div className="flex-1">
+                          <label className="block text-[10px] font-bold text-text-muted tracking-widest mb-1">SÉRIES</label>
+                          <input type="number" inputMode="numeric" value={editSets} onChange={(e) => setEditSets(e.target.value)} className="w-full bg-background border border-surface/50 p-2 text-text-main font-heading text-xl text-center outline-none focus:border-primary" />
+                        </div>
+                        <div className="flex-1">
+                          <label className="block text-[10px] font-bold text-text-muted tracking-widest mb-1">REPS</label>
+                          <input type="number" inputMode="numeric" value={editReps} onChange={(e) => setEditReps(e.target.value)} className="w-full bg-background border border-surface/50 p-2 text-text-main font-heading text-xl text-center outline-none focus:border-primary" />
+                        </div>
+                        <div className="flex-1">
+                          <label className="block text-[10px] font-bold text-text-muted tracking-widest mb-1">DESCANSO(S)</label>
+                          <input type="number" inputMode="numeric" value={editRest} onChange={(e) => setEditRest(e.target.value)} className="w-full bg-background border border-surface/50 p-2 text-text-main font-heading text-xl text-center outline-none focus:border-primary" />
+                        </div>
+                      </div>
+                      <label className="block text-[10px] font-bold text-text-muted tracking-widest">ANOTAÇÃO</label>
                       <textarea
                         value={noteText}
                         onChange={(e) => setNoteText(e.target.value)}

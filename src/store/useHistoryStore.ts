@@ -21,6 +21,7 @@ export interface WorkoutSession {
 interface HistoryState {
   sessions: WorkoutSession[];
   addSession: (session: Omit<WorkoutSession, 'id'>) => void;
+  deleteSession: (id: string) => void;
   clearHistory: () => void;
   getLastSetWeights: (exerciseId: string) => number[];
   getAllPRs: () => Record<string, number>;
@@ -35,6 +36,8 @@ export const useHistoryStore = create<HistoryState>()(
         sessions: [...state.sessions, { ...session, id: crypto.randomUUID() }]
       })),
       
+      deleteSession: (id) => set((state) => ({ sessions: state.sessions.filter((s) => s.id !== id) })),
+
       clearHistory: () => set({ sessions: [] }),
       
       // Cargas (na ordem das séries) do último treino em que o exercício teve carga

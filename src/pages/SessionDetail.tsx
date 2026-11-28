@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Clock, Flame, Dumbbell, Trophy } from 'lucide-react';
+import { ArrowLeft, Clock, Flame, Dumbbell, Trophy, Trash2 } from 'lucide-react';
 import { useHistoryStore, type SetLog } from '../store/useHistoryStore';
 
 interface ExerciseBlock {
@@ -50,7 +50,7 @@ function Stat({ icon, label, value, delta }: { icon: ReactNode; label: string; v
 export default function SessionDetail() {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { sessions } = useHistoryStore();
+  const { sessions, deleteSession } = useHistoryStore();
 
   const index = sessions.findIndex((s) => s.id === id);
   const session = index >= 0 ? sessions[index] : undefined;
@@ -86,6 +86,12 @@ export default function SessionDetail() {
   const date = new Date(session.date);
   const dateLabel = `${date.toLocaleDateString('pt-BR')} às ${date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
   const prevDateLabel = previous ? new Date(previous.date).toLocaleDateString('pt-BR') : '';
+
+  const handleDelete = () => {
+    if (!window.confirm('Apagar este treino do histórico? Seus recordes, XP e volume serão recalculados sem ele. Não tem volta.')) return;
+    deleteSession(session.id);
+    navigate('/progress', { replace: true });
+  };
 
   return (
     <div className="p-4 space-y-6 pb-24">
@@ -216,6 +222,13 @@ export default function SessionDetail() {
           </p>
         )}
       </div>
+
+      <button
+        onClick={handleDelete}
+        className="w-full border border-red-500/40 text-red-500/80 font-heading text-lg py-3 uppercase tracking-wider flex items-center justify-center gap-2 active:bg-red-500/10 transition-colors"
+      >
+        <Trash2 size={18} /> APAGAR ESTE TREINO
+      </button>
     </div>
   );
 }

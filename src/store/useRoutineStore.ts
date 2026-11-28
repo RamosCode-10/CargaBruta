@@ -23,6 +23,9 @@ interface RoutineState {
   addExercise: (routineId: string, exercise: Omit<Exercise, 'id'>) => void;
   removeExercise: (routineId: string, exerciseId: string) => void;
   setExerciseNote: (routineId: string, exerciseId: string, note: string) => void;
+  updateExercise: (routineId: string, exerciseId: string, patch: Partial<Omit<Exercise, 'id'>>) => void;
+  moveExercise: (routineId: string, exerciseId: string, direction: -1 | 1) => void;
+  renameRoutine: (routineId: string, name: string) => void;
   setActiveRoutine: (routineId: string) => void;
   deleteRoutine: (routineId: string) => void;
 }
@@ -65,6 +68,36 @@ export const useRoutineStore = create<RoutineState>()(
               ? { ...r, exercises: r.exercises.map((e) => (e.id === exerciseId ? { ...e, note: note || undefined } : e)) }
               : r
           ),
+        }));
+      },
+
+      updateExercise: (routineId, exerciseId, patch) => {
+        set((state) => ({
+          routines: state.routines.map((r) =>
+            r.id === routineId
+              ? { ...r, exercises: r.exercises.map((e) => (e.id === exerciseId ? { ...e, ...patch } : e)) }
+              : r
+          ),
+        }));
+      },
+
+      moveExercise: (routineId, exerciseId, direction) => {
+        set((state) => ({
+          routines: state.routines.map((r) => {
+            if (r.id !== routineId) return r;
+            const i = r.exercises.findIndex((e) => e.id === exerciseId);
+            const j = i + direction;
+            if (i < 0 || j < 0 || j >= r.exercises.length) return r;
+            const list = [...r.exercises];
+            [list[i], list[j]] = [list[j], list[i]];
+            return { ...r, exercises: list };
+          }),
+        }));
+      },
+
+      renameRoutine: (routineId, name) => {
+        set((state) => ({
+          routines: state.routines.map((r) => (r.id === routineId ? { ...r, name } : r)),
         }));
       },
 
