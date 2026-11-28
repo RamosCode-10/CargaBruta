@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { DEFAULT_WATER_REMINDER, type WaterReminder } from '../lib/waterReminder';
 
 /** Meta de água sugerida: 35 ml por kg de peso corporal. */
 export const WATER_ML_PER_KG = 35;
@@ -14,6 +15,8 @@ interface UserData {
 interface UserState extends UserData {
   isOnboarded: boolean;
   photo: string; // foto de perfil (data URL); vazio = sem foto
+  waterReminder: WaterReminder;
+  setWaterReminder: (patch: Partial<WaterReminder>) => void;
   setUser: (name: string, weight: number, height: number) => void;
   updateUser: (data: UserData) => void;
   setPhoto: (photo: string) => void;
@@ -29,6 +32,7 @@ export const useUserStore = create<UserState>()(
       isOnboarded: false,
       waterGoal: 0,
       photo: '',
+      waterReminder: DEFAULT_WATER_REMINDER,
 
       setUser: (name, weight, height) =>
         set({ name, weight, height, isOnboarded: true, waterGoal: Math.round(weight * WATER_ML_PER_KG) }),
@@ -37,7 +41,10 @@ export const useUserStore = create<UserState>()(
 
       setPhoto: (photo) => set({ photo }),
 
-      clearUser: () => set({ name: '', weight: 0, height: 0, isOnboarded: false, waterGoal: 0, photo: '' }),
+      setWaterReminder: (patch) =>
+        set((state) => ({ waterReminder: { ...state.waterReminder, ...patch } })),
+
+      clearUser: () => set({ name: '', weight: 0, height: 0, isOnboarded: false, waterGoal: 0, photo: '', waterReminder: DEFAULT_WATER_REMINDER }),
     }),
     { name: 'carga-bruta-user' }
   )

@@ -1,9 +1,16 @@
 import { useState } from 'react';
-import { Droplets, Plus, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { Droplets, Plus, ArrowLeft, CheckCircle2, Bell } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useUserStore } from '../store/useUserStore';
 import { useWaterStore } from '../store/useWaterStore';
 import { getTodayKey, getWeekKeys } from '../lib/date';
+import {
+  INTERVAL_OPTIONS,
+  ensureNotifyPermission,
+  formatSlot,
+  getWaterPerReminder,
+  getWaterSlots,
+} from '../lib/waterReminder';
 
 const WEEK_LABELS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 
@@ -12,6 +19,27 @@ export default function Hydration() {
   const waterGoal = useUserStore((state) => state.waterGoal);
   const { dailyHistory, addWater } = useWaterStore();
   const [customAmount, setCustomAmount] = useState('');
+
+  const waterReminder = useUserStore((state) => state.waterReminder);
+  const setWaterReminder = useUserStore((state) => state.setWaterReminder);
+  const [reminderMsg, setReminderMsg] = useState('');
+  const slots = getWaterSlots(waterReminder);
+  const perReminder = getWaterPerReminder(waterGoal, slots.length);
+
+  const toggleReminder = async () => {
+    if (waterReminder.enabled) {
+      setWaterReminder({ enabled: false });
+      setReminderMsg('');
+      return;
+    }
+    const ok = await ensureNotifyPermission();
+    if (!ok) {
+      setReminderMsg('Sem permissão de notificação. Ative as notificações do CargaBruta nas configurações do Android.');
+      return;
+    }
+    setReminderMsg('');
+    setWaterReminder({ enabled: true });
+  };
 
   const todayKey = getTodayKey();
   const todayAmount = dailyHistory[todayKey] || 0;
@@ -102,6 +130,96 @@ export default function Hydration() {
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Lembretes de água */}
+      <div className="bg-surface border border-surface/50 p-4 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <Bell size={20} className="text-blue-400 shrink-0" />
+            <div className="min-w-0">
+              <h2 className="font-heading text-xl text-text-main leading-none">LEMBRETES DE ÁGUA</h2>
+              <p className="text-text-muted text-xs mt-1">Avisos ao longo do dia pra bater a meta.</p>
+            </div>
+          </div>
+          <button
+            onClick={toggleReminder}
+            role="switch"
+            aria-checked={waterReminder.enabled}
+            aria-label="Ativar lembretes de água"
+            className={`relative w-12 h-7 shrink-0 border transition-colors ${
+              waterReminder.enabled ? 'bg-blue-500/30 border-blue-500' : 'bg-background border-surface/50'
+            }`}
+          >
+            <span
+              className={`absolute top-0.5 w-5 h-5 transition-all ${
+                waterReminder.enabled ? 'left-6 bg-blue-400' : 'left-0.5 bg-text-muted'
+              }`}
+            />
+          </button>
+        </div>
+
+        {reminderMsg && <p className="text-primary text-xs">{reminderMsg}</p>}
+
+        {waterReminder.enabled && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="flex flex-col gap-1">
+                <span className="text-text-muted text-[10px] font-bold tracking-widest">ACORDAR</span>
+                <input
+                  type="time"
+                  value={waterReminder.start}
+                  onChange={(e) => setWaterReminder({ start: e.target.value })}
+                  style={{ colorScheme: 'dark' }}
+                  className="bg-background border border-surface/50 py-2 text-center font-heading text-xl text-blue-400 outline-none"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-text-muted text-[10px] font-bold tracking-widest">DORMIR</span>
+                <input
+                  type="time"
+                  value={waterReminder.end}
+                  onChange={(e) => setWaterReminder({ end: e.target.value })}
+                  style={{ colorScheme: 'dark' }}
+                  className="bg-background border border-surface/50 py-2 text-center font-heading text-xl text-blue-400 outline-none"
+                />
+              </label>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <span className="text-text-muted text-[10px] font-bold tracking-widest">INTERVALO</span>
+              <div className="grid grid-cols-3 gap-2">
+                {INTERVAL_OPTIONS.map((h) => (
+                  <button
+                    key={h}
+                    onClick={() => setWaterReminder({ intervalHours: h })}
+                    className={`py-2 font-heading text-lg border transition-colors ${
+                      waterReminder.intervalHours === h
+                        ? 'bg-blue-500/20 border-blue-500 text-blue-400'
+                        : 'bg-background border-surface/50 text-text-muted'
+                    }`}
+                  >
+                    {h}h
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {slots.length > 0 ? (
+              <div className="bg-background border border-surface/50 p-3">
+                <p className="text-text-main text-sm">
+                  <span className="font-heading text-2xl text-blue-400">{perReminder} ml</span> a cada lembrete
+                </p>
+                <p className="text-text-muted text-xs mt-1">
+                  {slots.length} lembretes por dia, total de {slots.length * perReminder} ml pra meta de {waterGoal} ml.
+                </p>
+                <p className="text-text-muted text-xs mt-2">{slots.map(formatSlot).join(' · ')}</p>
+              </div>
+            ) : (
+              <p className="text-primary text-xs">O horário de dormir precisa ser depois do de acordar.</p>
+            )}
+          </>
+        )}
       </div>
 
       {/* Missão Semanal */}

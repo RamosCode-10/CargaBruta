@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useUserStore } from './store/useUserStore';
 import { askNotificationPermissionOnce } from './lib/notifications';
+import { DEFAULT_WATER_REMINDER, syncWaterReminders } from './lib/waterReminder';
 import Layout from './pages/Layout';
 import Home from './pages/Home';
 import Workout from './pages/Workout';
@@ -20,11 +21,18 @@ import BackButtonHandler from './BackButtonHandler';
 
 function App() {
   const isOnboarded = useUserStore((state) => state.isOnboarded);
+  const waterReminder = useUserStore((state) => state.waterReminder);
+  const waterGoal = useUserStore((state) => state.waterGoal);
 
   // Pede permissão de notificação uma vez, logo após o onboarding
   useEffect(() => {
     if (isOnboarded) askNotificationPermissionOnce();
   }, [isOnboarded]);
+
+  // Mantém os lembretes de água agendados de acordo com a configuração
+  useEffect(() => {
+    syncWaterReminders(isOnboarded ? waterReminder : DEFAULT_WATER_REMINDER, waterGoal);
+  }, [isOnboarded, waterReminder, waterGoal]);
 
   if (!isOnboarded) {
     return <Onboarding />;
