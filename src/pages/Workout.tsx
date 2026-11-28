@@ -12,7 +12,7 @@ export default function Workout() {
   const navigate = useNavigate();
   const { completedSets, setCompleted, removeCompleted, resetWorkout } = useWorkoutStore();
   const { routines, activeRoutineId } = useRoutineStore();
-  const { addSession, getLastWeightForExercise } = useHistoryStore();
+  const { addSession, getLastSetWeights } = useHistoryStore();
 
   const activeRoutine = routines.find(r => r.id === activeRoutineId);
 
@@ -52,20 +52,26 @@ export default function Workout() {
     const initialInputs: Record<string, { reps: string; weight: string }> = {};
     
     activeRoutine.exercises.forEach(ex => {
-      const lastWeight = getLastWeightForExercise(ex.id);
+      const lastWeights = getLastSetWeights(ex.id);
+      // Série n recebe a carga da série n do último treino (se não houver, a da última série dele)
+      const pick = (n: number): number => {
+        const w = lastWeights[n - 1] ?? lastWeights[lastWeights.length - 1] ?? 0;
+        return w > 0 ? w : Math.max(0, ...lastWeights);
+      };
       
       for (let i = 1; i <= ex.sets; i++) {
         const key = `${ex.id}-${i}`;
         const saved = completedSets[key];
+        const suggested = pick(i);
         initialInputs[key] = {
           reps: saved ? saved.reps.toString() : ex.reps.toString(),
-          weight: saved ? saved.weight.toString() : (lastWeight ? lastWeight.toString() : ''),
+          weight: saved ? saved.weight.toString() : (suggested > 0 ? suggested.toString() : ''),
         };
       }
     });
     setInputs(initialInputs);
     setLoadedRoutineId(activeRoutine.id);
-  }, [activeRoutine, getLastWeightForExercise, completedSets, loadedRoutineId]);
+  }, [activeRoutine, getLastSetWeights, completedSets, loadedRoutineId]);
 
   if (!activeRoutine) {
     return (

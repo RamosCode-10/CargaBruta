@@ -22,7 +22,7 @@ interface HistoryState {
   sessions: WorkoutSession[];
   addSession: (session: Omit<WorkoutSession, 'id'>) => void;
   clearHistory: () => void;
-  getLastWeightForExercise: (exerciseId: string) => number | null;
+  getLastSetWeights: (exerciseId: string) => number[];
   getAllPRs: () => Record<string, number>;
 }
 
@@ -37,19 +37,16 @@ export const useHistoryStore = create<HistoryState>()(
       
       clearHistory: () => set({ sessions: [] }),
       
-      getLastWeightForExercise: (exerciseId: string) => {
+      // Cargas (na ordem das séries) do último treino em que o exercício teve carga
+      getLastSetWeights: (exerciseId: string) => {
         const { sessions } = get();
         for (let i = sessions.length - 1; i >= 0; i--) {
-          const session = sessions[i];
-          if (session.details) {
-            const sets = session.details.filter(d => d.exerciseId === exerciseId);
-            if (sets.length > 0) {
-              const maxWeight = Math.max(...sets.map(s => s.weight));
-              if (maxWeight > 0) return maxWeight;
-            }
-          }
+          const weights = (sessions[i].details ?? [])
+            .filter(d => d.exerciseId === exerciseId)
+            .map(d => d.weight);
+          if (weights.some(w => w > 0)) return weights;
         }
-        return null;
+        return [];
       },
 
       // Maior peso já levantado por exercício

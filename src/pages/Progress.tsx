@@ -1,9 +1,13 @@
 import { useState, useMemo } from 'react';
-import { TrendingUp, Trophy, Dumbbell, LineChart as LineChartIcon } from 'lucide-react';
+import { TrendingUp, Trophy, Dumbbell, ChevronRight, LineChart as LineChartIcon } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useHistoryStore } from '../store/useHistoryStore';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 
+const RECENT_SESSIONS = 5; // quantos treinos aparecem em "Últimos treinos"
+
 export default function Progress() {
+  const navigate = useNavigate();
   const { sessions, getAllPRs } = useHistoryStore();
   const [selectedExercise, setSelectedExercise] = useState<string>('');
 
@@ -209,8 +213,8 @@ export default function Progress() {
           </div>
         ) : (
           <div className="space-y-2">
-            {sessions.slice().reverse().slice(0, 5).map((session) => (
-              <div key={session.id} className="bg-surface border border-surface/50 p-3 flex items-center justify-between">
+            {sessions.slice().reverse().slice(0, RECENT_SESSIONS).map((session) => (
+              <div key={session.id} onClick={() => navigate(`/session/${session.id}`)} className="bg-surface border border-surface/50 p-3 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-transform">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 bg-background flex items-center justify-center border border-surface/50"><Dumbbell size={14} className="text-text-muted" /></div>
                   <div>
@@ -218,9 +222,12 @@ export default function Progress() {
                     <span className="text-[10px] text-text-muted">{new Date(session.date).toLocaleDateString('pt-BR')}</span>
                   </div>
                 </div>
-                <div className="text-right">
-                  <span className="font-heading text-2xl text-primary">{session.totalVolume}</span>
-                  <span className="text-[10px] text-text-muted block">KG</span>
+                <div className="flex items-center gap-2">
+                  <div className="text-right">
+                    <span className="font-heading text-2xl text-primary">{session.totalVolume}</span>
+                    <span className="text-[10px] text-text-muted block">KG</span>
+                  </div>
+                  <ChevronRight size={18} className="text-text-muted" />
                 </div>
               </div>
             ))}

@@ -15,6 +15,7 @@ import Achievements from './pages/Achievements';
 import Donation from './pages/Donation';
 import EditProfile from './pages/EditProfile';
 import WorkoutSummary from './pages/WorkoutSummary';
+import SessionDetail from './pages/SessionDetail';
 
 function App() {
   const isOnboarded = useUserStore((state) => state.isOnboarded);
@@ -42,6 +43,7 @@ function App() {
           <Route path="privacy" element={<Privacy />} />
           <Route path="achievements" element={<Achievements />} />
           <Route path="donation" element={<Donation />} />
+          <Route path="session/:id" element={<SessionDetail />} />
         </Route>
 
         {/* Rotas em tela cheia (sem menu) */}
