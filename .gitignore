@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Chaves de assinatura (nunca commitar)
+*.jks
+*.keystore
+keystore.properties
