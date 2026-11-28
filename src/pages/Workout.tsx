@@ -8,6 +8,8 @@ import { checkAchievements } from '../lib/achievements';
 import { formatTime } from '../lib/format';
 import { unlockAudio, restFinishedFeedback } from '../lib/feedback';
 import { BACK_EVENT } from '../BackButtonHandler';
+import { App as CapApp } from '@capacitor/app';
+import { scheduleRestNotification, cancelRestNotification } from '../lib/notifications';
 
 export default function Workout() {
   const navigate = useNavigate();
@@ -31,6 +33,52 @@ export default function Workout() {
     return () => window.removeEventListener(BACK_EVENT, onBack);
   }, []);
 
+  // Descanso: guarda o horário final e avisa por notificação quando a tela apaga
+  const restEndRef = useRef<number | null>(null);
+
+  const startRest = (seconds: number) => {
+    restEndRef.current = Date.now() + seconds * 1000;
+    setRestTimeLeft(seconds);
+  };
+
+  const stopRest = () => {
+    restEndRef.current = null;
+    setRestTimeLeft(null);
+    void cancelRestNotification();
+  };
+
+  useEffect(() => {
+    const onHidden = () => {
+      const end = restEndRef.current;
+      if (end === null) return;
+      const left = Math.ceil((end - Date.now()) / 1000);
+      if (left > 0) void scheduleRestNotification(left);
+    };
+    const onVisible = () => {
+      void cancelRestNotification();
+      const end = restEndRef.current;
+      if (end === null) return;
+      const left = Math.ceil((end - Date.now()) / 1000);
+      if (left > 0) {
+        setRestTimeLeft(left);
+      } else {
+        // acabou enquanto a tela estava apagada: a notificação já avisou
+        restEndRef.current = null;
+        setRestTimeLeft(null);
+      }
+    };
+    const onVisibility = () => (document.hidden ? onHidden() : onVisible());
+
+    document.addEventListener('visibilitychange', onVisibility);
+    const sub = CapApp.addListener('appStateChange', ({ isActive }) => (isActive ? onVisible() : onHidden()));
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      void sub.then((h) => h.remove());
+      void cancelRestNotification();
+    };
+  }, []);
+
   // Timer Geral
   useEffect(() => {
     const interval = setInterval(() => {
@@ -43,6 +91,7 @@ export default function Workout() {
   useEffect(() => {
     if (restTimeLeft === null) return;
     if (restTimeLeft <= 0) {
+      restEndRef.current = null;
       setRestTimeLeft(null);
       restFinishedFeedback();
       return;
@@ -109,9 +158,9 @@ export default function Workout() {
       
       const exercise = activeRoutine.exercises.find(e => e.id === exId);
       if (exercise && exercise.restTime) {
-        setRestTimeLeft(exercise.restTime);
+        startRest(exercise.restTime);
       } else {
-        setRestTimeLeft(60);
+        startRest(60);
       }
     }
   };
@@ -247,7 +296,7 @@ export default function Workout() {
             <span className="block text-[10px] font-bold text-primary tracking-widest mb-1">TEMPO DE DESCANSO</span>
             <span className="font-heading text-4xl text-text-main leading-none">{formatTime(restTimeLeft)}</span>
           </div>
-          <button onClick={() => setRestTimeLeft(null)} className="w-12 h-12 bg-background border border-surface/50 flex items-center justify-center text-text-muted active:scale-95 transition-transform">
+          <button onClick={stopRest} className="w-12 h-12 bg-background border border-surface/50 flex items-center justify-center text-text-muted active:scale-95 transition-transform">
             <X size={24} />
           </button>
         </div>
