@@ -1,24 +1,33 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ArrowLeft, Heart, Copy, CheckCircle2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { Clipboard } from '@capacitor/clipboard';
+import { buildPixPayload } from '../lib/pix';
+
+// Dados do recebedor (o nome e a cidade aparecem no app do banco ao pagar)
+const PIX_KEY = '68.198.508/0001-80';
+const PIX_NAME = 'CARGA BRUTA';
+const PIX_CITY = 'BRASIL';
+
+// null = valor livre (a pessoa digita no banco)
+const AMOUNTS: (number | null)[] = [null, 5, 10, 20];
 
 export default function Donation() {
   const navigate = useNavigate();
-  const [copied, setCopied] = useState(false);
+  const [amount, setAmount] = useState<number | null>(null);
+  const [copied, setCopied] = useState<'code' | 'key' | null>(null);
 
-  // SUBSTITUA PELA SUA CHAVE PIX (Email, CPF, Telefone ou Chave Aleatória)
-  const pixKey = "68.198.508/0001-80"; 
-  
-  // Código "Copia e Cola" do Pix (Geralmente gerado pelo banco, mas para teste usamos a chave)
-  const pixCopyPaste = pixKey;
+  const payload = useMemo(
+    () => buildPixPayload({ key: PIX_KEY, name: PIX_NAME, city: PIX_CITY, amount }),
+    [amount]
+  );
 
-  const handleCopy = async () => {
+  const copy = async (text: string, which: 'code' | 'key') => {
     try {
-      await Clipboard.write({ string: pixKey });
-      setCopied(true);
-      setTimeout(() => setCopied(false), 3000); // Volta ao normal depois de 3 segundos
+      await Clipboard.write({ string: text });
+      setCopied(which);
+      setTimeout(() => setCopied(null), 3000);
     } catch (err) {
       console.error('Erro ao copiar', err);
     }
@@ -45,29 +54,44 @@ export default function Donation() {
         </div>
 
         <div className="bg-surface border border-surface/50 p-6 flex flex-col items-center">
-          <h3 className="font-heading text-xl text-text-main mb-4">ESCANEIE O QR CODE</h3>
-          
-          {/* QR Code */}
-          <div className="bg-white p-4 mb-6 rounded-lg">
-            <QRCodeSVG value={pixCopyPaste} size={200} />
+          <h3 className="font-heading text-xl text-text-main mb-3">ESCOLHA O VALOR</h3>
+          <div className="grid grid-cols-4 gap-2 w-full mb-5">
+            {AMOUNTS.map((value) => (
+              <button
+                key={value ?? 'livre'}
+                onClick={() => setAmount(value)}
+                className={`py-2 font-heading text-lg border transition-colors ${
+                  amount === value ? 'bg-primary text-background border-primary' : 'bg-background text-text-main border-surface/50'
+                }`}
+              >
+                {value === null ? 'LIVRE' : `R$ ${value}`}
+              </button>
+            ))}
           </div>
 
-          <h3 className="font-heading text-xl text-text-main mb-2">OU COPIE A CHAVE PIX</h3>
-          <p className="text-xs text-text-muted mb-4 text-center break-all">{pixKey}</p>
+          <div className="bg-white p-4 mb-5 rounded-lg">
+            <QRCodeSVG value={payload} size={200} level="M" />
+          </div>
 
-          <button 
-            onClick={handleCopy}
+          <button
+            onClick={() => copy(payload, 'code')}
             className={`w-full font-heading text-xl py-4 flex items-center justify-center gap-2 transition-all uppercase tracking-wider ${
-              copied 
-                ? 'bg-green-500 text-background' 
-                : 'bg-primary text-background active:scale-[0.98]'
+              copied === 'code' ? 'bg-green-500 text-background' : 'bg-primary text-background active:scale-[0.98]'
             }`}
           >
-            {copied ? (
-              <><CheckCircle2 size={24} /> CHAVE COPIADA!</>
+            {copied === 'code' ? (
+              <><CheckCircle2 size={24} /> CÓDIGO COPIADO!</>
             ) : (
-              <><Copy size={24} /> COPIAR CHAVE PIX</>
+              <><Copy size={24} /> COPIAR PIX COPIA E COLA</>
             )}
+          </button>
+
+          <p className="text-xs text-text-muted mt-5 mb-2 text-center">Ou pague pela chave (CNPJ):</p>
+          <button
+            onClick={() => copy(PIX_KEY, 'key')}
+            className="text-sm text-text-main font-bold border border-surface/50 bg-background px-4 py-2 active:scale-[0.98] transition-transform"
+          >
+            {copied === 'key' ? 'CHAVE COPIADA!' : PIX_KEY}
           </button>
         </div>
 
