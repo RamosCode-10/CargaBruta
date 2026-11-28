@@ -5,6 +5,7 @@ import { useWaterStore } from '../store/useWaterStore';
 import { useRoutineStore } from '../store/useRoutineStore';
 import { useHistoryStore } from '../store/useHistoryStore';
 import { getStreak, getTodayKey } from '../lib/date';
+import OneRMCalculator from '../components/OneRMCalculator';
 
 export default function Home() {
   const navigate = useNavigate();
@@ -135,6 +136,9 @@ export default function Home() {
           </div>
         </div>
       </div>
+
+      {/* Calculadora de 1RM */}
+      <OneRMCalculator />
     </div>
   );
 }
