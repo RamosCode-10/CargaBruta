@@ -25,7 +25,6 @@ export default function Workout() {
   
   const [loadedRoutineId, setLoadedRoutineId] = useState<string | null>(null);
 
-  // Botão voltar do Android = mesmo comportamento do X
   const exitRef = useRef<() => void>(() => navigate('/'));
   useEffect(() => {
     const onBack = () => exitRef.current();
@@ -33,7 +32,6 @@ export default function Workout() {
     return () => window.removeEventListener(BACK_EVENT, onBack);
   }, []);
 
-  // Descanso: guarda o horário final e avisa por notificação quando a tela apaga
   const restEndRef = useRef<number | null>(null);
 
   const startRest = (seconds: number) => {
@@ -62,7 +60,6 @@ export default function Workout() {
       if (left > 0) {
         setRestTimeLeft(left);
       } else {
-        // acabou enquanto a tela estava apagada: a notificação já avisou
         restEndRef.current = null;
         setRestTimeLeft(null);
       }
@@ -79,7 +76,6 @@ export default function Workout() {
     };
   }, []);
 
-  // Timer Geral
   useEffect(() => {
     const interval = setInterval(() => {
       setElapsedTime(prev => prev + 1);
@@ -87,7 +83,6 @@ export default function Workout() {
     return () => clearInterval(interval);
   }, []);
 
-  // Timer de Descanso
   useEffect(() => {
     if (restTimeLeft === null) return;
     if (restTimeLeft <= 0) {
@@ -102,7 +97,6 @@ export default function Workout() {
     return () => clearInterval(interval);
   }, [restTimeLeft]);
 
-  // Inicializa os inputs com a memória de carga
   useEffect(() => {
     if (!activeRoutine) return;
     if (loadedRoutineId === activeRoutine.id) return;
@@ -111,7 +105,6 @@ export default function Workout() {
     
     activeRoutine.exercises.forEach(ex => {
       const lastWeights = getLastSetWeights(ex.id);
-      // Série n recebe a carga da série n do último treino (se não houver, a da última série dele)
       const pick = (n: number): number => {
         const w = lastWeights[n - 1] ?? lastWeights[lastWeights.length - 1] ?? 0;
         return w > 0 ? w : Math.max(0, ...lastWeights);
@@ -151,7 +144,7 @@ export default function Workout() {
     if (completedSets[key]) {
       removeCompleted(exId, setId);
     } else {
-      unlockAudio(); // libera o som do fim do descanso (precisa de um toque)
+      unlockAudio();
       const reps = parseInt(inputs[key]?.reps || '0');
       const weight = parseFloat(inputs[key]?.weight || '0');
       setCompleted(exId, setId, reps, weight);
@@ -211,21 +204,16 @@ export default function Workout() {
       details: details
     };
 
-    // 1. Pega o histórico ANTES de salvar o novo treino
     const historyBefore = useHistoryStore.getState().sessions;
     
-    // 2. Salva a sessão no histórico
     addSession(newSession);
     
-    // 3. Pega o histórico DEPOIS de salvar
     const historyAfter = useHistoryStore.getState().sessions;
 
-    // 4. Checa as conquistas (se houver, dispara a notificação)
     checkAchievements(historyBefore, historyAfter);
 
     resetWorkout();
     
-    // Navega para o resumo
     navigate('/workout-summary', { state: { session: newSession } });
   };
 
@@ -292,7 +280,6 @@ export default function Workout() {
         ))}
       </main>
 
-      {/* Timer de Descanso Flutuante */}
       {restTimeLeft !== null && (
         <div className="fixed bottom-24 left-4 right-4 bg-surface border-2 border-primary p-4 flex items-center justify-between z-30 shadow-[0_0_20px_rgba(255,77,0,0.2)]">
           <div>
@@ -305,7 +292,6 @@ export default function Workout() {
         </div>
       )}
 
-      {/* Rodapé Fixo */}
       <footer className="fixed bottom-0 left-0 right-0 p-4 bg-background border-t border-surface z-20 pb-safe">
         <button 
           onClick={handleFinishWorkout}

@@ -56,7 +56,6 @@ export default function Hydration() {
     setCustomAmount('');
   };
 
-  // Missão semanal (segunda a domingo)
   const week = getWeekKeys().map((key, i) => ({
     label: WEEK_LABELS[i],
     amount: dailyHistory[key] || 0,
@@ -66,7 +65,6 @@ export default function Hydration() {
   return (
     <div className="p-4 space-y-6 pb-24">
       
-      {/* Header */}
       <header className="flex items-center gap-4 pt-4">
         <button 
           onClick={() => navigate('/')} 
@@ -80,7 +78,6 @@ export default function Hydration() {
         </div>
       </header>
 
-      {/* Card Principal (Hoje) */}
       <div className="bg-surface border border-surface/50 p-6 flex flex-col items-center relative overflow-hidden">
         <Droplets className="absolute -right-4 -bottom-4 text-blue-500/5 pointer-events-none" size={150} />
         
@@ -91,7 +88,6 @@ export default function Hydration() {
           <span className="font-heading text-xl text-text-muted mb-1">/ {waterGoal} ml</span>
         </div>
 
-        {/* Barra de progresso */}
         <div className="w-full h-4 bg-background border border-surface/50 p-0.5 mb-6">
           <div 
             className="h-full bg-blue-500 transition-all duration-500" 
@@ -99,7 +95,6 @@ export default function Hydration() {
           />
         </div>
 
-        {/* Botões Rápidos */}
         <div className="relative z-10 w-full grid grid-cols-2 gap-3 mb-3">
           <button onClick={() => handleAdd(200)} className="bg-background border border-surface/50 py-3 font-heading text-lg text-text-main active:bg-surface transition-colors flex items-center justify-center gap-2">
             <Plus size={16} /> 200 ml
@@ -111,7 +106,6 @@ export default function Hydration() {
             <Plus size={16} /> 500 ml
           </button>
           
-          {/* Input Customizado */}
           <div className="flex bg-background border border-surface/50">
             <input 
               type="number" 
@@ -132,7 +126,6 @@ export default function Hydration() {
         </div>
       </div>
 
-      {/* Lembretes de água */}
       <div className="bg-surface border border-surface/50 p-4 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -222,7 +215,6 @@ export default function Hydration() {
         )}
       </div>
 
-      {/* Missão Semanal */}
       <div>
         <h2 className="font-heading text-2xl text-text-main mb-3">MISSÃO SEMANAL</h2>
         <div className="bg-surface border border-surface/50 p-4">
@@ -235,7 +227,6 @@ export default function Hydration() {
                     {day.label}
                   </span>
                   
-                  {/* Quadrado do dia */}
                   <div className={`w-full aspect-square flex items-center justify-center border transition-colors ${
                     hitGoal 
                       ? 'bg-blue-500/20 border-blue-500/50 text-blue-400' 

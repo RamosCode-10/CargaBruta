@@ -25,12 +25,10 @@ function App() {
   const waterReminder = useUserStore((state) => state.waterReminder);
   const waterGoal = useUserStore((state) => state.waterGoal);
 
-  // Pede permissão de notificação uma vez, logo após o onboarding
   useEffect(() => {
     if (isOnboarded) askNotificationPermissionOnce();
   }, [isOnboarded]);
 
-  // Mantém os lembretes de água agendados de acordo com a configuração
   useEffect(() => {
     syncWaterReminders(isOnboarded ? waterReminder : DEFAULT_WATER_REMINDER, waterGoal);
   }, [isOnboarded, waterReminder, waterGoal]);
@@ -43,7 +41,6 @@ function App() {
     <BrowserRouter>
       <BackButtonHandler />
       <Routes>
-        {/* Rotas com menu inferior */}
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="create-workout" element={<CreateWorkout />} />
@@ -58,7 +55,6 @@ function App() {
           <Route path="session/:id" element={<SessionDetail />} />
         </Route>
 
-        {/* Rotas em tela cheia (sem menu) */}
         <Route path="/workout" element={<Workout />} />
         <Route path="/workout-summary" element={<WorkoutSummary />} />
 

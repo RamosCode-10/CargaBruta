@@ -24,24 +24,23 @@ export default function Home() {
 
   const streak = getStreak(sessions);
 
-  // Tempo estimado do treino (execução + descanso)
   const calculateEstimatedMinutes = () => {
     if (!activeRoutine) return 0;
     
-    const EXECUTION_TIME_PER_SET_SECONDS = 45; // Tempo médio para fazer uma série
+    const EXECUTION_TIME_PER_SET_SECONDS = 45;
     
     let totalSets = 0;
     let totalRestSeconds = 0;
     
     activeRoutine.exercises.forEach(ex => {
       totalSets += ex.sets;
-      totalRestSeconds += ex.sets * (ex.restTime || 60); // Usa o descanso configurado ou 60s como padrão
+      totalRestSeconds += ex.sets * (ex.restTime || 60);
     });
     
     const totalExecutionSeconds = totalSets * EXECUTION_TIME_PER_SET_SECONDS;
     const totalSeconds = totalExecutionSeconds + totalRestSeconds;
     
-    return Math.ceil(totalSeconds / 60); // Arredonda para cima
+    return Math.ceil(totalSeconds / 60);
   };
 
   const estimatedMinutes = calculateEstimatedMinutes();
@@ -61,7 +60,6 @@ export default function Home() {
         <Avatar name={userName} photo={photo} className="w-12 h-12 bg-surface" textClassName="text-2xl" />
       </header>
 
-      {/* Card de Ofensiva */}
       <div className="bg-surface border border-surface/50 p-4 relative overflow-hidden flex items-center justify-between">
         <div>
             <h2 className="font-heading text-xl text-text-muted">OFENSIVA ATUAL</h2>
@@ -72,7 +70,6 @@ export default function Home() {
         <Flame className={streak > 0 ? "text-primary animate-pulse" : "text-surface"} size={40} />
       </div>
 
-      {/* Treino de Hoje */}
       <div className="mt-2">
         <h2 className="font-heading text-2xl text-text-main mb-3 flex items-center gap-2">
           <Dumbbell className="text-primary" /> TREINO DESIGNADO
@@ -121,7 +118,6 @@ export default function Home() {
         )}
       </div>
 
-      {/* Água */}
       <div onClick={() => navigate('/hydration')} className="bg-surface border border-surface/50 p-4 flex items-center gap-4 active:scale-[0.99] transition-transform cursor-pointer">
         <div className="bg-blue-500/10 p-3 border border-blue-500/20">
           <Droplets className="text-blue-400" size={24} />
@@ -137,7 +133,6 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Calculadora de 1RM */}
       <OneRMCalculator />
     </div>
   );

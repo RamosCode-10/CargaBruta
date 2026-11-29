@@ -4,8 +4,8 @@ import { canNotify } from './notifications';
 
 export interface WaterReminder {
   enabled: boolean;
-  start: string; // "HH:MM" - hora de acordar
-  end: string; // "HH:MM" - hora de dormir
+  start: string;
+  end: string;
   intervalHours: number;
 }
 
@@ -18,7 +18,7 @@ export const DEFAULT_WATER_REMINDER: WaterReminder = {
 
 export const INTERVAL_OPTIONS = [1, 2, 3];
 
-const BASE_ID = 8000; // ids 8001 a 8024 (os da conquista vão de 1 a 26, o do descanso é 9001)
+const BASE_ID = 8000;
 const MAX_SLOTS = 24;
 const CHANNEL = 'water-reminder';
 
@@ -28,12 +28,11 @@ export interface Slot {
 }
 
 const toMinutes = (time: string): number => {
-  if (!/^\d{1,2}:\d{2}$/.test(time)) return NaN; // campo vazio ou inválido
+  if (!/^\d{1,2}:\d{2}$/.test(time)) return NaN;
   const [h, m] = time.split(':').map(Number);
   return h * 60 + m;
 };
 
-/** Horários dos lembretes, do acordar ao dormir, a cada `intervalHours`. */
 export const getWaterSlots = (r: WaterReminder): Slot[] => {
   const start = toMinutes(r.start);
   const end = toMinutes(r.end);
@@ -50,11 +49,9 @@ export const getWaterSlots = (r: WaterReminder): Slot[] => {
 export const formatSlot = (s: Slot): string =>
   `${String(s.hour).padStart(2, '0')}:${String(s.minute).padStart(2, '0')}`;
 
-/** Quanto beber em cada lembrete pra fechar a meta (arredonda pra cima de 50 em 50 ml). */
 export const getWaterPerReminder = (goal: number, count: number): number =>
   count > 0 && goal > 0 ? Math.max(50, Math.ceil(goal / count / 50) * 50) : 0;
 
-/** Pede a permissão de notificação (se ainda não tiver). Retorna true se concedida. */
 export const ensureNotifyPermission = async (): Promise<boolean> => {
   if (!Capacitor.isNativePlatform()) return false;
   try {
@@ -66,7 +63,6 @@ export const ensureNotifyPermission = async (): Promise<boolean> => {
   }
 };
 
-/** Cancela os lembretes antigos e agenda os atuais (repetem todo dia no mesmo horário). */
 export const syncWaterReminders = async (r: WaterReminder, goal: number): Promise<void> => {
   if (!Capacitor.isNativePlatform()) return;
   try {
@@ -95,7 +91,5 @@ export const syncWaterReminders = async (r: WaterReminder, goal: number): Promis
         schedule: { on: { hour: s.hour, minute: s.minute }, allowWhileIdle: true },
       })),
     });
-  } catch {
-    // sem lembrete: o app segue normal
-  }
+  } catch {}
 };

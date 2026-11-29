@@ -3,14 +3,12 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 
 const ASKED_KEY = 'carga-bruta-notif-asked';
 
-/** True só no app nativo e com a permissão já concedida. */
 export const canNotify = async (): Promise<boolean> => {
   if (!Capacitor.isNativePlatform()) return false;
   const perm = await LocalNotifications.checkPermissions();
   return perm.display === 'granted';
 };
 
-/** Pede a permissão de notificação uma única vez (na primeira abertura). */
 export const askNotificationPermissionOnce = async (): Promise<void> => {
   if (!Capacitor.isNativePlatform()) return;
   if (localStorage.getItem(ASKED_KEY)) return;
@@ -25,11 +23,9 @@ export const askNotificationPermissionOnce = async (): Promise<void> => {
   }
 };
 
-// ---------- Aviso de fim de descanso (tela bloqueada) ----------
 const REST_ID = 9001;
 const REST_CHANNEL = 'rest-timer';
 
-/** Agenda o aviso de fim de descanso para daqui a `seconds` segundos. */
 export const scheduleRestNotification = async (seconds: number): Promise<void> => {
   if (seconds <= 0 || !(await canNotify())) return;
   try {
@@ -52,18 +48,13 @@ export const scheduleRestNotification = async (seconds: number): Promise<void> =
         },
       ],
     });
-  } catch {
-    // sem notificação: o app segue normal
-  }
+  } catch {}
 };
 
-/** Cancela o aviso agendado e limpa o que já foi mostrado. */
 export const cancelRestNotification = async (): Promise<void> => {
   if (!Capacitor.isNativePlatform()) return;
   try {
     await LocalNotifications.cancel({ notifications: [{ id: REST_ID }] });
     await LocalNotifications.removeDeliveredNotifications({ notifications: [{ id: REST_ID }] });
-  } catch {
-    // nada a cancelar
-  }
+  } catch {}
 };

@@ -40,7 +40,6 @@ export const useHistoryStore = create<HistoryState>()(
 
       clearHistory: () => set({ sessions: [] }),
       
-      // Cargas (na ordem das séries) do último treino em que o exercício teve carga
       getLastSetWeights: (exerciseId: string) => {
         const { sessions } = get();
         for (let i = sessions.length - 1; i >= 0; i--) {
@@ -52,7 +51,6 @@ export const useHistoryStore = create<HistoryState>()(
         return [];
       },
 
-      // Maior peso já levantado por exercício
       getAllPRs: () => {
         const { sessions } = get();
         const prs: Record<string, number> = {};

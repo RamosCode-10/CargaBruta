@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useHistoryStore } from '../store/useHistoryStore';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 
-const RECENT_SESSIONS = 5; // quantos treinos aparecem em "Últimos treinos"
+const RECENT_SESSIONS = 5;
 
 export default function Progress() {
   const navigate = useNavigate();
@@ -15,13 +15,11 @@ export default function Progress() {
   const totalVolume = sessions.reduce((acc, curr) => acc + curr.totalVolume, 0);
   const totalSets = sessions.reduce((acc, curr) => acc + curr.totalSets, 0);
 
-  // Dados do Gráfico Geral
   const generalChartData = sessions.slice(-5).map((s, index) => ({
     name: `T${index + 1}`,
     volume: s.totalVolume
   }));
 
-  // Lista de todos os exercícios únicos que o usuário já fez
   const uniqueExercises = useMemo(() => {
     const exercises = new Set<string>();
     sessions.forEach(session => {
@@ -32,22 +30,18 @@ export default function Progress() {
     return Array.from(exercises).sort();
   }, [sessions]);
 
-  // Se não tiver um selecionado, pega o primeiro da lista
   const activeExercise = selectedExercise || uniqueExercises[0] || '';
 
-  // Dados do Gráfico Específico (Maior carga por data)
   const exerciseChartData = useMemo(() => {
     if (!activeExercise) return [];
 
     const dataByDate: Record<string, number> = {};
 
-    // Varre todas as sessões
     sessions.forEach(session => {
       const dateStr = new Date(session.date).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
       
       session.details?.forEach(set => {
         if (set.exerciseName === activeExercise) {
-          // Se já tem uma carga nesse dia, pega a maior
           if (!dataByDate[dateStr] || set.weight > dataByDate[dateStr]) {
             dataByDate[dateStr] = set.weight;
           }
@@ -55,14 +49,12 @@ export default function Progress() {
       });
     });
 
-    // Transforma em array para o gráfico e ordena pela data (assumindo ordem de inserção)
     return Object.entries(dataByDate).map(([date, weight]) => ({
       date,
       weight
     }));
   }, [sessions, activeExercise]);
 
-  // Puxa os PRs
   const prs = getAllPRs();
   const prList = Object.entries(prs)
     .map(([name, weight]) => ({ name, weight }))
@@ -90,7 +82,6 @@ export default function Progress() {
         </div>
       </div>
 
-      {/* Gráfico de Volume Geral */}
       <div className="bg-surface border border-surface/50 p-4">
         <div className="flex items-center gap-2 mb-6">
           <TrendingUp className="text-primary" size={20} />
@@ -121,7 +112,6 @@ export default function Progress() {
         )}
       </div>
 
-      {/* NOVO: Gráfico por Exercício */}
       {uniqueExercises.length > 0 && (
         <div className="bg-surface border border-surface/50 p-4">
           <div className="flex items-center gap-2 mb-4">
@@ -129,7 +119,6 @@ export default function Progress() {
             <h2 className="font-heading text-xl text-text-main">EVOLUÇÃO DE CARGA</h2>
           </div>
 
-          {/* Seletor de Exercício (Scroll Horizontal) */}
           <div className="flex gap-2 overflow-x-auto pb-4 scrollbar-hide">
             {uniqueExercises.map(ex => (
               <button
@@ -146,7 +135,6 @@ export default function Progress() {
             ))}
           </div>
 
-          {/* Gráfico do Exercício Selecionado */}
           <div className="h-48 w-full mt-2">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={exerciseChartData} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
@@ -164,7 +152,6 @@ export default function Progress() {
         </div>
       )}
 
-      {/* Recordes Pessoais */}
       <div>
         <div className="flex items-center gap-2 mb-3">
           <Trophy className="text-primary" size={20} />
@@ -199,7 +186,6 @@ export default function Progress() {
         )}
       </div>
 
-      {/* Últimos Treinos */}
       <div>
         <div className="flex items-center gap-2 mb-3">
           <Dumbbell className="text-primary" size={20} />

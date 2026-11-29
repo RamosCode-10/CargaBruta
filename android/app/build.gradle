@@ -15,14 +15,11 @@ android {
 }
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
-             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
-             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
     signingConfigs {
         release {
-            // Credenciais ficam FORA do projeto, em ~/.gradle/gradle.properties
             if (project.hasProperty('CARGABRUTA_STORE_FILE')) {
                 storeFile file(CARGABRUTA_STORE_FILE)
                 storePassword CARGABRUTA_STORE_PASSWORD

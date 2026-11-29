@@ -47,7 +47,6 @@ export default function CreateWorkout() {
     }
   };
 
-  // Adiciona todas as fichas de um modelo pronto; se não há ficha ativa, ativa a primeira
   const handleAddPlan = (plan: TemplatePlan) => {
     let firstId: string | null = null;
     plan.routines.forEach((r) => {
@@ -102,7 +101,6 @@ export default function CreateWorkout() {
     setRenaming(false);
   };
 
-  // --- TELA DE MODELOS PRONTOS ---
   if (showTemplates) {
     return (
       <div className="min-h-screen bg-background pb-24">
@@ -160,7 +158,6 @@ export default function CreateWorkout() {
     );
   }
 
-  // --- TELA DE GERENCIAR TREINOS (Lista) ---
   if (!selectedRoutine && !isCreating) {
     return (
       <div className="min-h-screen bg-background pb-24">
@@ -205,7 +202,6 @@ export default function CreateWorkout() {
                 </div>
               ))}
               
-              {/* Botão Extra para criar nova ficha */}
               <button 
                 onClick={() => setIsCreating(true)}
                 className="w-full p-4 border border-dashed border-primary/50 text-primary font-heading text-lg uppercase tracking-wider flex items-center justify-center gap-2 active:bg-primary/10 transition-colors mt-4"
@@ -225,7 +221,6 @@ export default function CreateWorkout() {
     );
   }
 
-  // --- TELA DE NOVO TREINO ---
   if (isCreating) {
     return (
       <div className="min-h-screen bg-background pb-24">
@@ -257,7 +252,6 @@ export default function CreateWorkout() {
     );
   }
 
-  // --- TELA DE EDITAR EXERCÍCIOS ---
   return (
     <div className="min-h-screen bg-background pb-24">
       <header className="sticky top-0 z-10 bg-background/95 backdrop-blur-md p-4 border-b border-surface flex items-center justify-between">

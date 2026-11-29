@@ -33,7 +33,7 @@ export default function EditProfile() {
 
   const handlePhoto = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    e.target.value = ''; // permite escolher a mesma foto de novo
+    e.target.value = '';
     if (!file) return;
     try {
       user.setPhoto(await fileToAvatar(file));

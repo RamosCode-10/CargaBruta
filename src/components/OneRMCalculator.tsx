@@ -10,7 +10,6 @@ export default function OneRMCalculator() {
     const w = parseFloat(weight.replace(',', '.'));
     const r = parseInt(reps);
     if (w > 0 && r > 0) {
-      // Fórmula de Epley: Peso * (1 + (Reps / 30))
       setOneRM(Math.round(w * (1 + r / 30)));
     } else {
       setOneRM(null);

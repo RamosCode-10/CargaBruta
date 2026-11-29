@@ -5,12 +5,10 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Clipboard } from '@capacitor/clipboard';
 import { buildPixPayload } from '../lib/pix';
 
-// Dados do recebedor (o nome e a cidade aparecem no app do banco ao pagar)
 const PIX_KEY = '68.198.508/0001-80';
 const PIX_NAME = 'CARGA BRUTA';
 const PIX_CITY = 'BRASIL';
 
-// null = valor livre (a pessoa digita no banco)
 const AMOUNTS: (number | null)[] = [null, 5, 10, 20];
 
 export default function Donation() {

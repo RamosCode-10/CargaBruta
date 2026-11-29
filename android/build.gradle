@@ -17,7 +17,6 @@ allprojects {
         mavenCentral()
     }
 
-    // Força todos os projetos e módulos a usarem o Java 17
     afterEvaluate { project ->
         if (project.hasProperty('android')) {
             project.android {
@@ -28,7 +27,6 @@ allprojects {
             }
         }
         
-        // Força a compilação das tarefas do Java a usarem o Java 17
         project.tasks.withType(JavaCompile).configureEach {
             sourceCompatibility = JavaVersion.VERSION_17
             targetCompatibility = JavaVersion.VERSION_17

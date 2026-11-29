@@ -3,12 +3,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 
-/** Evento disparado quando o botão voltar é apertado na tela de treino. */
 export const BACK_EVENT = 'cargabruta:back';
 
 const TAB_ROOTS = ['/create-workout', '/progress', '/profile'];
 
-/** Controla o botão voltar do Android: navega no app em vez de fechar. */
 export default function BackButtonHandler() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -31,7 +29,6 @@ export default function BackButtonHandler() {
       const go = navRef.current;
 
       if (path === '/workout') {
-        // A tela de treino decide (pergunta antes de descartar)
         window.dispatchEvent(new Event(BACK_EVENT));
       } else if (path === '/') {
         CapApp.exitApp();

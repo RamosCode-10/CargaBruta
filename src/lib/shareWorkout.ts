@@ -12,7 +12,7 @@ export interface ShareCardData {
   xpGained: number;
   level: number;
   rank: string;
-  progress: number; // 0 a 100
+  progress: number;
   xpIntoLevel: number;
   xpForNext: number;
   prs: { name: string; weight: number }[];
@@ -38,7 +38,6 @@ const spacing = (ctx: Ctx, px: number) => {
   ctx.letterSpacing = `${px}px`;
 };
 
-/** Reduz a fonte até o texto caber na largura máxima. */
 const fitFont = (ctx: Ctx, text: string, weight: number, startPx: number, family: string, maxWidth: number) => {
   let px = startPx;
   ctx.font = `${weight} ${px}px ${family}`;
@@ -48,7 +47,6 @@ const fitFont = (ctx: Ctx, text: string, weight: number, startPx: number, family
   }
 };
 
-/** Corta o texto com reticências para caber na largura. */
 const ellipsize = (ctx: Ctx, text: string, maxWidth: number): string => {
   if (ctx.measureText(text).width <= maxWidth) return text;
   let t = text;
@@ -66,12 +64,9 @@ const loadFonts = async (): Promise<void> => {
       document.fonts.load('600 30px "Inter"'),
       document.fonts.load('500 30px "Inter"'),
     ]);
-  } catch {
-    // segue com a fonte padrão
-  }
+  } catch {}
 };
 
-/** Desenha o cartão "Missão cumprida" e devolve um data URL PNG. */
 export const drawWorkoutCard = async (d: ShareCardData): Promise<string> => {
   await loadFonts();
 
@@ -81,7 +76,6 @@ export const drawWorkoutCard = async (d: ShareCardData): Promise<string> => {
   const ctx = canvas.getContext('2d') as Ctx | null;
   if (!ctx) throw new Error('canvas indisponível');
 
-  // Fundo e faixas laranja
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = C.primary;
@@ -91,14 +85,12 @@ export const drawWorkoutCard = async (d: ShareCardData): Promise<string> => {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
 
-  // Operador
   const who = d.name.trim().toUpperCase();
   ctx.fillStyle = C.muted;
   ctx.font = `600 32px ${BODY}`;
   spacing(ctx, 8);
   ctx.fillText(ellipsize(ctx, who ? `OPERADOR · ${who}` : 'OPERADOR', W - 140), W / 2, 100);
 
-  // Título
   spacing(ctx, 4);
   ctx.font = `800 170px ${HEADING}`;
   ctx.fillStyle = C.text;
@@ -106,7 +98,6 @@ export const drawWorkoutCard = async (d: ShareCardData): Promise<string> => {
   ctx.fillStyle = C.success;
   ctx.fillText('CUMPRIDA', W / 2, 420);
 
-  // Nome da ficha e data
   spacing(ctx, 2);
   ctx.fillStyle = C.primary;
   fitFont(ctx, d.routineName.toUpperCase(), 700, 64, HEADING, 900);
@@ -116,7 +107,6 @@ export const drawWorkoutCard = async (d: ShareCardData): Promise<string> => {
   ctx.font = `500 28px ${BODY}`;
   ctx.fillText(d.date.toLocaleDateString('pt-BR'), W / 2, 540);
 
-  // Três números principais
   const stats = [
     { value: fmt(d.durationMinutes), label: 'MINUTOS', color: C.text },
     { value: fmt(d.totalVolume), label: 'VOLUME KG', color: C.primary },
@@ -139,7 +129,6 @@ export const drawWorkoutCard = async (d: ShareCardData): Promise<string> => {
     spacing(ctx, 0);
   });
 
-  // XP, nível e patente
   const xpTop = 785;
   ctx.fillStyle = C.surface;
   ctx.fillRect(60, xpTop, W - 120, 200);
@@ -171,7 +160,6 @@ export const drawWorkoutCard = async (d: ShareCardData): Promise<string> => {
   ctx.font = `600 22px ${BODY}`;
   ctx.fillText(`${fmt(d.xpIntoLevel)} / ${fmt(d.xpForNext)} XP`, W - 90, xpTop + 184);
 
-  // Recordes (até 3)
   if (d.prs.length > 0) {
     ctx.textAlign = 'left';
     ctx.fillStyle = C.primary;
@@ -203,7 +191,6 @@ export const drawWorkoutCard = async (d: ShareCardData): Promise<string> => {
     }
   }
 
-  // Rodapé
   ctx.textAlign = 'center';
   ctx.fillStyle = C.primary;
   ctx.font = `800 62px ${HEADING}`;
@@ -219,7 +206,6 @@ export const drawWorkoutCard = async (d: ShareCardData): Promise<string> => {
 
 export type ShareResult = 'shared' | 'cancelled' | 'downloaded' | 'error';
 
-/** Gera o cartão do treino e abre o menu de compartilhar (WhatsApp, Instagram...). */
 export const shareWorkoutCard = async (data: ShareCardData): Promise<ShareResult> => {
   try {
     const dataUrl = await drawWorkoutCard(data);

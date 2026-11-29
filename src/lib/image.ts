@@ -1,4 +1,3 @@
-/** Recorta a foto no centro (quadrada), reduz para size x size e devolve um data URL JPEG. */
 export const fileToAvatar = (file: File, size = 256): Promise<string> =>
   new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);

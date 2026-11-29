@@ -9,10 +9,10 @@ import { useUserStore } from '../store/useUserStore';
 export interface Achievement {
   id: number;
   title: string;
-  goal: string; // como desbloquear (tela de Conquistas)
-  unlockedMsg: string; // mensagem da notificação
+  goal: string;
+  unlockedMsg: string;
   isUnlocked: (sessions: WorkoutSession[]) => boolean;
-  isLevel?: boolean; // conquista de nível: não dá XP (evita ciclo)
+  isLevel?: boolean;
 }
 
 const totalVolume = (s: WorkoutSession[]) => s.reduce((acc, cur) => acc + cur.totalVolume, 0);
@@ -20,7 +20,6 @@ const totalVolume = (s: WorkoutSession[]) => s.reduce((acc, cur) => acc + cur.to
 const byDate = (s: WorkoutSession[]) =>
   [...s].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
-/** Maior ofensiva já alcançada (não zera se você parar de treinar). */
 const bestStreak = (s: WorkoutSession[]): number => {
   const days = [...new Set(s.map((x) => toDateKey(new Date(x.date))))].sort();
   let best = 0;
@@ -42,7 +41,6 @@ const bestStreak = (s: WorkoutSession[]): number => {
   return best;
 };
 
-/** Quantas vezes você bateu uma carga anterior (a 1ª vez de um exercício não conta). */
 const countPRs = (s: WorkoutSession[]): number => {
   const best: Record<string, number> = {};
   let prs = 0;
@@ -59,7 +57,6 @@ const countPRs = (s: WorkoutSession[]): number => {
   return prs;
 };
 
-/** Dias em que a meta de água foi batida. */
 const waterDaysHit = (): number => {
   const goal = useUserStore.getState().waterGoal;
   if (goal <= 0) return 0;
@@ -95,7 +92,6 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 24, title: 'Sargento de Ferro', goal: 'Alcance o nível 30.', unlockedMsg: 'Nível 30 alcançado! Você agora é Sargento.', isLevel: true, isUnlocked: (s) => levelOf(s) >= 30 },
 ];
 
-/** Notifica as conquistas desbloqueadas entre o histórico antes e depois do treino. */
 export const checkAchievements = async (before: WorkoutSession[], after: WorkoutSession[]): Promise<void> => {
   const newOnes = ACHIEVEMENTS.filter((a) => !a.isUnlocked(before) && a.isUnlocked(after));
   if (newOnes.length === 0 || !(await canNotify())) return;
@@ -105,12 +101,11 @@ export const checkAchievements = async (before: WorkoutSession[], after: Workout
       id: a.id,
       title: '🏆 CONQUISTA DESBLOQUEADA!',
       body: `${a.title}: ${a.unlockedMsg}`,
-      isExactNotification: false, // evita pedir permissão de alarme exato
+      isExactNotification: false,
     })),
   });
 };
 
-/** XP, nível e patente a partir do histórico de treinos e da água. */
 export const getPlayerStatus = (
   sessions: WorkoutSession[],
   dailyWater: Record<string, number>,

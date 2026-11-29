@@ -16,7 +16,6 @@ export default function Profile() {
   const totalWorkouts = sessions.length;
   const totalVolume = sessions.reduce((acc, curr) => acc + curr.totalVolume, 0);
   
-  // Puxa os PRs e conta quantos exercícios diferentes têm recorde
   const prs = getAllPRs();
   const totalPRs = Object.keys(prs).length;
 

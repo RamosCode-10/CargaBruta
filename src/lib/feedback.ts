@@ -3,14 +3,11 @@ import { Haptics } from '@capacitor/haptics';
 
 let audioCtx: AudioContext | null = null;
 
-/** Chamar dentro de um toque do usuário (ex.: ao marcar uma série) para liberar o áudio. */
 export const unlockAudio = (): void => {
   try {
     audioCtx ??= new AudioContext();
     if (audioCtx.state === 'suspended') void audioCtx.resume();
-  } catch {
-    // sem suporte a áudio: segue sem som
-  }
+  } catch {}
 };
 
 const playBeeps = (): void => {
@@ -39,12 +36,9 @@ const vibrate = async (): Promise<void> => {
     } else {
       navigator.vibrate?.([300, 100, 300]);
     }
-  } catch {
-    // sem vibração: segue sem
-  }
+  } catch {}
 };
 
-/** Avisa que o descanso acabou: 3 bips + vibração. */
 export const restFinishedFeedback = (): void => {
   playBeeps();
   void vibrate();

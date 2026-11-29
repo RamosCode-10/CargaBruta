@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { Clipboard } from '@capacitor/clipboard';
 import { App as CapApp } from '@capacitor/app';
 
-// E-mail de contato e feedback
 const CONTACT_EMAIL = 'ContatoCargaBruta@gmail.com';
 const SUBJECT = 'CargaBruta - feedback';
 
@@ -27,9 +26,7 @@ export default function Contact() {
       await Clipboard.write({ string: CONTACT_EMAIL });
       setCopied(true);
       setTimeout(() => setCopied(false), 3000);
-    } catch {
-      // sem permissão de área de transferência: ignora
-    }
+    } catch {}
   };
 
   return (

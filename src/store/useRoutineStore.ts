@@ -6,8 +6,8 @@ export interface Exercise {
   name: string;
   sets: number;
   reps: number;
-  restTime: number; // segundos
-  note?: string; // anotação do exercício nesta ficha
+  restTime: number;
+  note?: string;
 }
 
 export interface Routine {

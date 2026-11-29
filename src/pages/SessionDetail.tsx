@@ -8,7 +8,6 @@ interface ExerciseBlock {
   sets: SetLog[];
 }
 
-// Agrupa as séries por exercício, mantendo a ordem em que foram feitas
 const groupByExercise = (details: SetLog[] | undefined): ExerciseBlock[] => {
   const map = new Map<string, SetLog[]>();
   (details ?? []).forEach((d) => {
@@ -23,7 +22,6 @@ const volumeOf = (sets: SetLog[]): number => sets.reduce((acc, s) => acc + s.rep
 const maxWeightOf = (sets: SetLog[]): number => sets.reduce((m, s) => Math.max(m, s.weight), 0);
 const fmt = (n: number): string => String(Math.round(n * 10) / 10);
 
-/** Diferença em relação ao treino anterior (verde sobe, vermelho cai; neutral = sem cor de bom/ruim). */
 function Delta({ value, unit = '', neutral = false }: { value: number; unit?: string; neutral?: boolean }) {
   const v = Math.round(value * 10) / 10;
   if (v === 0) return <span className="text-xs font-bold text-text-muted">= igual</span>;
@@ -66,7 +64,6 @@ export default function SessionDetail() {
     );
   }
 
-  // Treino anterior do MESMO tipo (mesmo nome de ficha)
   let previous = undefined as (typeof sessions)[number] | undefined;
   for (let i = index - 1; i >= 0; i--) {
     if (sessions[i].routineName === session.routineName) {
@@ -79,7 +76,6 @@ export default function SessionDetail() {
   const prevBlocks = groupByExercise(previous?.details);
   const missing = prevBlocks.filter((p) => !blocks.some((b) => b.name === p.name));
 
-  // Maior carga que o exercício teve em qualquer treino ANTES deste
   const earlierBest = (name: string): number =>
     sessions.slice(0, index).reduce((m, s) => Math.max(m, maxWeightOf((s.details ?? []).filter((d) => d.exerciseName === name))), 0);
 

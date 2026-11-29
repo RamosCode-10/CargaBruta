@@ -4,14 +4,12 @@ import { Share } from '@capacitor/share';
 import { Clipboard } from '@capacitor/clipboard';
 import { toDateKey } from './date';
 
-// Chaves do localStorage que entram no backup (o treino em andamento fica de fora)
 const KEYS = ['carga-bruta-user', 'carga-bruta-history', 'carga-bruta-routines', 'carga-bruta-water'];
 const WORKOUT_KEY = 'carga-bruta-workout';
 const BACKUP_ID = 'cargabruta-backup';
 
 type BackupData = Record<string, unknown>;
 
-/** Monta o texto JSON com todos os dados do app. */
 export const buildBackup = (): string => {
   const data: BackupData = {};
   for (const key of KEYS) {
@@ -23,7 +21,6 @@ export const buildBackup = (): string => {
 
 export type ExportResult = 'shared' | 'copied' | 'cancelled';
 
-/** Gera o arquivo .json e abre o menu de compartilhar (Arquivos, Drive, WhatsApp...). */
 export const exportBackup = async (): Promise<ExportResult> => {
   const json = buildBackup();
   const fileName = `cargabruta-backup-${toDateKey()}.json`;
@@ -40,7 +37,6 @@ export const exportBackup = async (): Promise<ExportResult> => {
       return 'shared';
     } catch (e) {
       if (/cancel/i.test(String((e as Error)?.message ?? e))) return 'cancelled';
-      // qualquer outro erro: cai no plano B (copiar o texto)
     }
   }
 
@@ -52,7 +48,6 @@ export type ParseResult = { ok: true; data: BackupData; workouts: number } | { o
 
 const isStore = (v: unknown): boolean => typeof v === 'object' && v !== null && 'state' in v;
 
-/** Confere se o texto é um backup válido do CargaBruta (não altera nada). */
 export const parseBackup = (text: string): ParseResult => {
   let parsed: { app?: string; data?: BackupData };
   try {
@@ -77,12 +72,11 @@ export const parseBackup = (text: string): ParseResult => {
   return { ok: true, data, workouts: history?.state?.sessions?.length ?? 0 };
 };
 
-/** Substitui os dados atuais pelos do backup e reinicia o app. */
 export const applyBackup = (data: BackupData): void => {
   for (const key of KEYS) {
     if (key in data) localStorage.setItem(key, JSON.stringify(data[key]));
     else localStorage.removeItem(key);
   }
-  localStorage.removeItem(WORKOUT_KEY); // treino em andamento não faz sentido com dados novos
+  localStorage.removeItem(WORKOUT_KEY);
   window.location.replace('/');
 };

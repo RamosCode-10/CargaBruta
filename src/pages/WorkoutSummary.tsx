@@ -21,7 +21,6 @@ export default function WorkoutSummary() {
   const [sharing, setSharing] = useState(false);
   const [shareMsg, setShareMsg] = useState('');
 
-  // XP ganho = XP depois do treino - XP antes (o último item de sessions é o treino que acabou de ser salvo)
   const xpBefore = getPlayerStatus(sessions.slice(0, -1), dailyHistory, waterGoal);
   const xpAfter = getPlayerStatus(sessions, dailyHistory, waterGoal);
   const xpGained = xpAfter.xp - xpBefore.xp;
@@ -31,7 +30,6 @@ export default function WorkoutSummary() {
   useEffect(() => {
     if (!session) return;
 
-    // Pega o histórico ANTES desse treino (ignora o último que acabou de ser salvo)
     const oldSessions = sessions.slice(0, -1);
     
     const oldPRs: Record<string, number> = {};

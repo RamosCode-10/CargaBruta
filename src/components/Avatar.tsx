@@ -1,11 +1,10 @@
 interface AvatarProps {
   name: string;
   photo?: string;
-  className?: string; // tamanho e fundo, ex: "w-12 h-12 bg-surface"
-  textClassName?: string; // tamanho da inicial, ex: "text-2xl"
+  className?: string;
+  textClassName?: string;
 }
 
-/** Foto de perfil, ou a inicial do nome quando não há foto. */
 export default function Avatar({ name, photo, className = '', textClassName = 'text-2xl' }: AvatarProps) {
   const initial = name ? name[0].toUpperCase() : '?';
 
