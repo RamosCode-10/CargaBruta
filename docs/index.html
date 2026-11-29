@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CargaBruta - App de treino offline</title>
+<meta name="description" content="App de musculação gratuito, sem anúncios e 100% offline. Veja como instalar no Android.">
+<meta name="theme-color" content="#0D0D0F">
+<meta property="og:title" content="CargaBruta">
+<meta property="og:description" content="App de treino gratuito, sem anúncios e 100% offline.">
+<meta property="og:image" content="https://ramoscode-10.github.io/CargaBruta/img/icon.png">
+<link rel="icon" href="img/icon.png">
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+:root{--bg:#0D0D0F;--surface:#1A1A1E;--primary:#FF4D00;--text:#F4F4F6;--muted:#8E8E93;--ok:#00E676;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,sans-serif;padding:0 20px 48px}
+main{max-width:720px;margin:0 auto}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;line-height:1.1}
+h1{font-size:3rem}
+h2{font-size:1.7rem;color:var(--primary);margin:48px 0 16px}
+.hero{text-align:center;padding:48px 0 8px}
+.hero img{width:96px;height:96px;border-radius:22px}
+.hero p{color:var(--muted);margin:12px auto 24px;max-width:460px}
+.btn{display:inline-block;background:var(--primary);color:#fff;font-weight:600;text-decoration:none;padding:14px 28px;border-radius:12px}
+.small{font-size:.85rem;color:var(--muted);margin-top:10px}
+.shots{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;scroll-snap-type:x mandatory}
+.shots img{height:420px;width:auto;border-radius:16px;border:1px solid #2a2a30;scroll-snap-align:center;flex:none}
+ol{list-style:none;counter-reset:s;padding:0}
+li{counter-increment:s;background:var(--surface);border-radius:14px;padding:16px 16px 16px 60px;margin-bottom:12px;position:relative}
+li::before{content:counter(s);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.2rem;display:grid;place-items:center}
+li b{display:block}
+li span{color:var(--muted);font-size:.92rem}
+.card{background:var(--surface);border-radius:14px;padding:16px;margin-bottom:12px}
+.card b{color:var(--ok)}
+code{display:block;word-break:break-all;font:.8rem ui-monospace,monospace;color:var(--muted);margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:48px}
+footer a{color:var(--primary)}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+<img src="img/icon.png" alt="Ícone do CargaBruta">
+<h1>CargaBruta</h1>
+<p>App de treino gratuito, sem anúncios e 100% offline. Sem conta: tudo fica no seu celular.</p>
+<a class="btn" href="https://github.com/RamosCode-10/CargaBruta/releases/latest">Baixar o APK</a>
+<p class="small">Android 7.0 ou superior</p>
+</section>
+
+<h2>Conheça o app</h2>
+<div class="shots">
+<img src="img/1.jpg" alt="Tela inicial" onerror="this.remove()">
+<img src="img/2.jpg" alt="Treino ao vivo" onerror="this.remove()">
+<img src="img/3.jpg" alt="Evolução" onerror="this.remove()">
+<img src="img/4.jpg" alt="Conquistas" onerror="this.remove()">
+</div>
+
+<h2>Como instalar</h2>
+<ol>
+<li><b>Baixe o APK</b><span>Toque em "Baixar o APK", abra a versão mais recente e baixe o arquivo cargabruta.apk.</span></li>
+<li><b>Abra o arquivo baixado</b><span>Pela notificação do download ou pelo app Arquivos, na pasta Downloads.</span></li>
+<li><b>Permita a instalação</b><span>Se o Android pedir, ative "Instalar apps desconhecidos" para o navegador ou o app Arquivos. Se o Play Protect avisar, toque em "Mais detalhes" e "Instalar mesmo assim".</span></li>
+<li><b>Instale e abra</b><span>Toque em Instalar, depois em Abrir. Na primeira vez, o app pede permissão para notificações.</span></li>
+</ol>
+
+<div class="card"><b>Atualizando?</b> Instale a nova versão por cima da atual. Não desinstale, senão você perde seus dados. Antes, se quiser, faça um backup em Perfil, Privacidade.</div>
+
+<h2>Segurança</h2>
+<div class="card">O APK é assinado com a chave do projeto. O SHA-256 do certificado é sempre o mesmo:
+<code>10a372521c6c5eea9044a0a9c7f1474e4dda8e003e4b4f4433976ad59a8f31f9</code></div>
+<div class="card">O app não coleta nem envia dados. Sem servidor, sem conta, sem anúncios. O código é aberto no GitHub.</div>
+<div class="card">As fichas prontas são um ponto de partida para iniciantes e não substituem um profissional de Educação Física. Comece leve e pare se sentir dor.</div>
+
+<footer>
+<a href="https://github.com/RamosCode-10/CargaBruta">Código no GitHub</a>
+</footer>
+</main>
+</body>
+</html>
