@@ -49,7 +49,7 @@ export default function Donation() {
           </div>
           <h2 className="font-heading text-3xl text-text-main">VALEU, OPERADOR!</h2>
           <p className="text-sm text-text-muted leading-relaxed px-4">
-            O CargaBruta é gratuito e sem anúncios. Se ele te ajuda a puxar mais ferro, considere pagar um café (ou um pré-treino) pro desenvolvedor!
+            O CargaBruta é gratuito, sem anúncios e feito por uma pessoa só. Se ele te ajuda no treino, você pode apoiar o projeto com qualquer valor. É totalmente opcional e não muda nada no app.
           </p>
         </div>
 

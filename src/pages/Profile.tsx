@@ -94,11 +94,11 @@ export default function Profile() {
         <h3 className="text-xs font-bold text-text-muted tracking-widest ml-1 mb-2">APOIE O PROJETO</h3>
         <div className="bg-surface border border-primary/30 p-5 relative overflow-hidden">
           <Heart className="absolute -right-4 -bottom-4 text-primary/5" size={100} />
-          <h4 className="font-heading text-2xl text-text-main">MANTENHA A CARGA BRUTA NO AR</h4>
-          <p className="text-sm text-text-muted mt-2 mb-4 leading-relaxed">O CargaBruta é e sempre será gratuito. Se ele te ajuda a levantar mais peso, considere pagar um café (ou um pré-treino) pro desenvolvedor!</p>
+          <h4 className="font-heading text-2xl text-text-main">APOIE O PROJETO</h4>
+          <p className="text-sm text-text-muted mt-2 mb-4 leading-relaxed">O CargaBruta é gratuito, sem anúncios e feito por uma pessoa só. Se ele te ajuda no treino, você pode apoiar com qualquer valor. É opcional e não muda nada no app.</p>
           
           <button onClick={() => navigate('/donation')} className="w-full bg-primary text-background font-heading text-lg py-3 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform uppercase tracking-wider">
-            <Heart size={20} className="fill-background" /> FAZER UMA DOAÇÃO
+            <Heart size={20} className="fill-background" /> APOIAR O PROJETO
           </button>
         </div>
       </div>
