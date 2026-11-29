@@ -1,4 +1,4 @@
-import { Settings, Heart, Shield, ChevronRight, Award, Flame } from 'lucide-react';
+import { Settings, Heart, Shield, ChevronRight, Award, Flame, Mail } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useUserStore } from '../store/useUserStore';
 import { useHistoryStore } from '../store/useHistoryStore';
@@ -81,6 +81,11 @@ export default function Profile() {
 
         <button onClick={() => navigate('/achievements')} className="w-full bg-surface border border-surface/50 p-4 flex items-center justify-between text-text-main active:bg-surface/80">
           <div className="flex items-center gap-3"><Award size={18} className="text-text-muted" /><span className="font-medium text-sm">Minhas Conquistas</span></div>
+          <ChevronRight size={18} className="text-text-muted" />
+        </button>
+
+        <button onClick={() => navigate('/contact')} className="w-full bg-surface border border-surface/50 p-4 flex items-center justify-between text-text-main active:bg-surface/80">
+          <div className="flex items-center gap-3"><Mail size={18} className="text-text-muted" /><span className="font-medium text-sm">Contato e Feedback</span></div>
           <ChevronRight size={18} className="text-text-muted" />
         </button>
       </div>

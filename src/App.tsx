@@ -14,6 +14,7 @@ import CreateWorkout from './pages/CreateWorkout';
 import Privacy from './pages/Privacy';
 import Achievements from './pages/Achievements';
 import Donation from './pages/Donation';
+import Contact from './pages/Contact';
 import EditProfile from './pages/EditProfile';
 import WorkoutSummary from './pages/WorkoutSummary';
 import SessionDetail from './pages/SessionDetail';
@@ -53,6 +54,7 @@ function App() {
           <Route path="privacy" element={<Privacy />} />
           <Route path="achievements" element={<Achievements />} />
           <Route path="donation" element={<Donation />} />
+          <Route path="contact" element={<Contact />} />
           <Route path="session/:id" element={<SessionDetail />} />
         </Route>
 
