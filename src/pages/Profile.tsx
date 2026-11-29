@@ -1,4 +1,4 @@
-import { Settings, Heart, Shield, ChevronRight, Award, Flame, Mail } from 'lucide-react';
+import { Settings, Heart, Shield, ChevronRight, Award, Flame, Mail, Bell } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useUserStore } from '../store/useUserStore';
 import { useHistoryStore } from '../store/useHistoryStore';
@@ -9,7 +9,7 @@ import Avatar from '../components/Avatar';
 
 export default function Profile() {
   const navigate = useNavigate();
-  const { name, waterGoal, photo } = useUserStore();
+  const { name, waterGoal, photo, workoutReminder } = useUserStore();
   const dailyHistory = useWaterStore((state) => state.dailyHistory);
   const { sessions, getAllPRs } = useHistoryStore();
   
@@ -81,6 +81,14 @@ export default function Profile() {
         <button onClick={() => navigate('/achievements')} className="w-full bg-surface border border-surface/50 p-4 flex items-center justify-between text-text-main active:bg-surface/80">
           <div className="flex items-center gap-3"><Award size={18} className="text-text-muted" /><span className="font-medium text-sm">Minhas Conquistas</span></div>
           <ChevronRight size={18} className="text-text-muted" />
+        </button>
+
+        <button onClick={() => navigate('/workout-reminder')} className="w-full bg-surface border border-surface/50 p-4 flex items-center justify-between text-text-main active:bg-surface/80">
+          <div className="flex items-center gap-3"><Bell size={18} className="text-text-muted" /><span className="font-medium text-sm">Lembrete de Treino</span></div>
+          <div className="flex items-center gap-2">
+            {workoutReminder.enabled && <span className="text-[10px] font-bold tracking-wider text-primary">ATIVO</span>}
+            <ChevronRight size={18} className="text-text-muted" />
+          </div>
         </button>
 
         <button onClick={() => navigate('/contact')} className="w-full bg-surface border border-surface/50 p-4 flex items-center justify-between text-text-main active:bg-surface/80">

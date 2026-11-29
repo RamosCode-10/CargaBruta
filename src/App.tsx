@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useUserStore } from './store/useUserStore';
 import { askNotificationPermissionOnce } from './lib/notifications';
 import { DEFAULT_WATER_REMINDER, syncWaterReminders } from './lib/waterReminder';
+import { DEFAULT_WORKOUT_REMINDER, syncWorkoutReminders } from './lib/workoutReminder';
 import Layout from './pages/Layout';
 import Home from './pages/Home';
 import Workout from './pages/Workout';
@@ -15,6 +16,7 @@ import Privacy from './pages/Privacy';
 import Achievements from './pages/Achievements';
 import Donation from './pages/Donation';
 import Contact from './pages/Contact';
+import WorkoutReminderPage from './pages/WorkoutReminder';
 import EditProfile from './pages/EditProfile';
 import WorkoutSummary from './pages/WorkoutSummary';
 import SessionDetail from './pages/SessionDetail';
@@ -24,6 +26,7 @@ function App() {
   const isOnboarded = useUserStore((state) => state.isOnboarded);
   const waterReminder = useUserStore((state) => state.waterReminder);
   const waterGoal = useUserStore((state) => state.waterGoal);
+  const workoutReminder = useUserStore((state) => state.workoutReminder);
 
   useEffect(() => {
     if (isOnboarded) askNotificationPermissionOnce();
@@ -32,6 +35,10 @@ function App() {
   useEffect(() => {
     syncWaterReminders(isOnboarded ? waterReminder : DEFAULT_WATER_REMINDER, waterGoal);
   }, [isOnboarded, waterReminder, waterGoal]);
+
+  useEffect(() => {
+    syncWorkoutReminders(isOnboarded ? workoutReminder : DEFAULT_WORKOUT_REMINDER);
+  }, [isOnboarded, workoutReminder]);
 
   if (!isOnboarded) {
     return <Onboarding />;
@@ -52,6 +59,7 @@ function App() {
           <Route path="achievements" element={<Achievements />} />
           <Route path="donation" element={<Donation />} />
           <Route path="contact" element={<Contact />} />
+          <Route path="workout-reminder" element={<WorkoutReminderPage />} />
           <Route path="session/:id" element={<SessionDetail />} />
         </Route>
 
